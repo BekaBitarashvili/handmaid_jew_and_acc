@@ -310,12 +310,27 @@ UNFOLD = {
                 ],
             },
             {
-                "title": _("Home page"),
+                "title": _("Pages"),
                 "items": [
                     {
                         "title": _("Hero slides"),
                         "icon": "view_carousel",
                         "link": _admin_url("admin:pages_heroslide_changelist"),
+                    },
+                    {
+                        "title": _("FAQ"),
+                        "icon": "help",
+                        "link": _admin_url("admin:pages_faqitem_changelist"),
+                    },
+                    {
+                        "title": _("FAQ groups"),
+                        "icon": "folder",
+                        "link": _admin_url("admin:pages_faqgroup_changelist"),
+                    },
+                    {
+                        "title": _("Legal pages"),
+                        "icon": "gavel",
+                        "link": _admin_url("admin:pages_page_changelist"),
                     },
                 ],
             },
@@ -337,11 +352,6 @@ UNFOLD = {
             {
                 "title": _("Settings"),
                 "items": [
-                    {
-                        "title": _("Legal pages"),
-                        "icon": "gavel",
-                        "link": _admin_url("admin:pages_page_changelist"),
-                    },
                     {
                         "title": _("Site settings"),
                         "icon": "tune",

@@ -1,6 +1,7 @@
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
+from django.utils.html import strip_tags
 from django.utils.translation import gettext as _
 
 from apps.catalog.models import Category
@@ -17,6 +18,7 @@ from apps.core.seo import Seo, alternates, describe, simple_seo
 from apps.promotions.services import applies, running_sales
 
 from .models import HeroSlide, Page
+from .services import faq_groups
 
 
 def home(request: HttpRequest) -> HttpResponse:
@@ -89,6 +91,29 @@ def account(request: HttpRequest) -> HttpResponse:
         "pages/account.html",
         {"seo": simple_seo(request, "pages:account", _("Account"), noindex=True)},
     )
+
+
+def faq(request: HttpRequest) -> HttpResponse:
+    """FAQ (owner-written). Until there are questions, a short note and noindex."""
+    groups = faq_groups()
+    seo = simple_seo(request, "pages:faq", _("Frequently asked questions"), noindex=not groups)
+    if groups:
+        seo.json_ld = [
+            {
+                "@context": "https://schema.org",
+                "@type": "FAQPage",
+                "mainEntity": [
+                    {
+                        "@type": "Question",
+                        "name": item.question,
+                        "acceptedAnswer": {"@type": "Answer", "text": strip_tags(item.answer)},
+                    }
+                    for group in groups
+                    for item in group.shown
+                ],
+            }
+        ]
+    return render(request, "pages/faq.html", {"groups": groups, "seo": seo})
 
 
 def legal_page(request: HttpRequest, key: str) -> HttpResponse:

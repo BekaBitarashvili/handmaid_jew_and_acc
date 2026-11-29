@@ -1,10 +1,11 @@
 {% load i18n navigation %}{% now "Y" as year %}
-{% url_if_exists "pages:shipping" as shipping_url %}{% url_if_exists "pages:faq" as faq_url %}
+{% url_if_exists "pages:shipping" as shipping_url %}{% faq_url as faq_url %}
 {% url_if_exists "pages:terms" as terms_url %}{% url_if_exists "pages:privacy" as privacy_url %}{% url_if_exists "pages:cookies" as cookies_url %}
 {% comment %}
 Footer (reference): light linen. Left: Contact · Shipping & Returns · FAQ; centre: the star;
 right: social icons (hidden when empty). Bottom bar: © · legal links · payment text badges.
-Pages that don't exist yet show as muted text, never dead links. The official BOG / TBC / card
+Pages that don't exist yet (and the FAQ until it has questions) show as muted text, never
+dead links. The official BOG / TBC / card
 marks come with the merchant agreements and must not be redrawn.
 {% endcomment %}
 <footer class="border-t border-sand bg-linen" data-inert-with-menu>

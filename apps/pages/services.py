@@ -1,10 +1,12 @@
-"""Page text versions (SPEC §11): orders record which terms / privacy text was accepted."""
+"""Pages: legal text versions (SPEC §11: orders record which terms / privacy text was
+accepted) and the FAQ."""
 
 from collections.abc import Iterable
 
+from django.db.models import Prefetch
 from django.utils import timezone
 
-from .models import Page
+from .models import FAQGroup, FAQItem, Page
 
 
 def save_page(page: Page, changed_fields: Iterable[str]) -> Page:
@@ -27,3 +29,14 @@ def accepted_versions() -> dict[str, int]:
         "terms_version": versions.get(Page.Key.TERMS, 0),
         "privacy_version": versions.get(Page.Key.PRIVACY, 0),
     }
+
+
+def faq_groups() -> list[FAQGroup]:
+    """Groups with their shown questions, in the owner's order; empty groups left out."""
+    shown = FAQItem.objects.filter(is_active=True).order_by("sort_order", "pk")
+    groups = FAQGroup.objects.prefetch_related(Prefetch("items", queryset=shown, to_attr="shown"))
+    return [group for group in groups if group.shown]
+
+
+def has_faq() -> bool:
+    return FAQItem.objects.filter(is_active=True).exists()

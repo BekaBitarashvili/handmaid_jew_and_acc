@@ -118,3 +118,38 @@ class Page(models.Model):
     def is_placeholder(self) -> bool:
         """No text yet in the active language (an editor's empty paragraph counts as none)."""
         return not strip_tags(self.text_for()).replace("&nbsp;", "").strip()
+
+
+class FAQGroup(models.Model):
+    """A heading on the FAQ page (for example "Delivery", "Care")."""
+
+    title = models.CharField(_("title"), max_length=80)
+    sort_order = models.PositiveIntegerField(_("order"), default=0, db_index=True)
+
+    class Meta:
+        verbose_name = _("FAQ group")
+        verbose_name_plural = _("FAQ groups")
+        ordering = ("sort_order", "pk")
+
+    def __str__(self) -> str:
+        return self.title
+
+
+class FAQItem(models.Model):
+    """One question and its answer (SPEC §5 pages). The owner writes them."""
+
+    group = models.ForeignKey(
+        FAQGroup, verbose_name=_("group"), on_delete=models.PROTECT, related_name="items"
+    )
+    question = models.CharField(_("question"), max_length=200)
+    answer = RichTextField(_("answer"))
+    sort_order = models.PositiveIntegerField(_("order"), default=0, db_index=True)
+    is_active = models.BooleanField(_("shown"), default=True)
+
+    class Meta:
+        verbose_name = _("question")
+        verbose_name_plural = _("FAQ")
+        ordering = ("group__sort_order", "group_id", "sort_order", "pk")
+
+    def __str__(self) -> str:
+        return self.question

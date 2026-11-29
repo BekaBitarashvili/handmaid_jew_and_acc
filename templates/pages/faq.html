@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block content %}
+<div class="container-site py-16 md:py-24">
+  <div class="mx-auto max-w-2xl">
+    <div class="text-center">
+      {% include "components/star.html" with size=18 class="mx-auto text-clay" %}
+      <h1 class="display mt-6">{% translate "Frequently asked questions" %}</h1>
+    </div>
+    {% if groups %}
+      {% for group in groups %}
+        <section class="mt-14" aria-labelledby="faq-group-{{ group.pk }}">
+          <h2 id="faq-group-{{ group.pk }}" class="label text-taupe-text">{{ group.title }}</h2>
+          <div class="mt-4 border-b border-sand">
+            {% for item in group.shown %}
+              <details class="accordion" id="q{{ item.pk }}">
+                <summary>{{ item.question }}</summary>
+                <div class="rich-text pb-6">{{ item.answer|safe }}</div>
+              </details>
+            {% endfor %}
+          </div>
+        </section>
+      {% endfor %}
+    {% else %}
+      <p class="mt-8 text-center text-cocoa">{% translate "Questions and answers will appear here soon." %}</p>
+    {% endif %}
+    <p class="mt-14 text-center text-cocoa">{% translate "Didn't find your answer?" %} <a class="link" href="{% url 'pages:contact' %}">{% translate "Write to us" %}</a></p>
+  </div>
+</div>
+{% endblock %}

@@ -7,7 +7,7 @@ from unfold.decorators import display
 
 from apps.core.admin_base import BaseModelAdmin
 
-from .models import HeroSlide, Page
+from .models import FAQGroup, FAQItem, HeroSlide, Page
 from .services import save_page
 
 
@@ -62,3 +62,25 @@ class PageAdmin(BaseModelAdmin, TabbedTranslationAdmin):
     def has_text_en(self, obj: Page):
         with translation.override("en"):
             return not obj.is_placeholder
+
+
+@admin.register(FAQGroup)
+class FAQGroupAdmin(BaseModelAdmin, TabbedTranslationAdmin):
+    list_display = ("title", "question_count")
+    ordering_field = "sort_order"
+    hide_ordering_field = True
+    fields = ("title",)
+
+    @display(description=_("questions"))
+    def question_count(self, obj: FAQGroup):
+        return obj.items.count()
+
+
+@admin.register(FAQItem)
+class FAQItemAdmin(BaseModelAdmin, TabbedTranslationAdmin):
+    list_display = ("question", "group", "is_active")
+    list_filter = ("group", "is_active")
+    search_fields = ("question_ka", "question_en")
+    ordering_field = "sort_order"
+    hide_ordering_field = True
+    fields = ("group", "question", "answer", "is_active")

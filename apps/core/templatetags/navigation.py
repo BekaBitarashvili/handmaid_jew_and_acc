@@ -49,6 +49,14 @@ def main_nav(context) -> list[NavItem]:
 
 
 @register.simple_tag
+def faq_url() -> str:
+    """The FAQ link once the owner has added questions ("" until then)."""
+    from apps.pages.services import has_faq
+
+    return reverse("pages:faq") if has_faq() else ""
+
+
+@register.simple_tag
 def url_if_exists(name: str) -> str:
     """`{% url_if_exists "cart:detail" as cart_url %}` -> "" when the view doesn't exist yet."""
     return _reverse_or_none(name) or ""

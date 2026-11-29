@@ -111,7 +111,7 @@ class TestSend:
         assert ContactMessage.objects.get().order == order
         capture(client, "/en/contact/", form(order_number="26-9999"))
         assert ContactMessage.objects.latest("pk").order is None
-        assert "not found" in mail.outbox[-1].body
+        assert "ვერ მოიძებნა" in mail.outbox[-1].body  # "not found", owner email in Georgian
 
     def test_validation(self, client, en):
         html = client.post(

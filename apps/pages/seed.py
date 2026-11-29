@@ -58,3 +58,46 @@ def seed_hero() -> str:
         )
         site.save()
     return f"{len(SLIDES)} created (+ demo intro line)"
+
+
+# Demo FAQ (dev only): generic questions, answers clearly marked as placeholders. The
+# owner writes the real questions and answers (no invented policies, CLAUDE.md).
+FAQ = [
+    (
+        ("ნივთები", "The pieces"),
+        [
+            ("თითოეული ნივთი ერთადერთია?", "Is every piece one of a kind?"),
+            ("როგორ მოვუარო ბუნებრივ ქვას?", "How do I care for natural stones?"),
+        ],
+    ),
+    (
+        ("შეკვეთა და მიწოდება", "Ordering and delivery"),
+        [
+            ("როგორ გავიგო, სად არის ჩემი შეკვეთა?", "How do I know where my order is?"),
+            ("შემიძლია საჩუქრად შეფუთვა?", "Can I have it gift wrapped?"),
+        ],
+    ),
+]
+DEMO_ANSWER = (
+    "<p>სადემონსტრაციო პასუხი — რეალურ ტექსტს მფლობელი დაწერს.</p>",
+    "<p>Demo answer — the owner writes the real text.</p>",
+)
+
+
+def seed_faq() -> str:
+    from .models import FAQGroup, FAQItem
+
+    if FAQGroup.objects.exists():
+        return "kept"
+    for order, ((group_ka, group_en), questions) in enumerate(FAQ):
+        group = FAQGroup.objects.create(title_ka=group_ka, title_en=group_en, sort_order=order)
+        for position, (question_ka, question_en) in enumerate(questions):
+            FAQItem.objects.create(
+                group=group,
+                question_ka=question_ka,
+                question_en=question_en,
+                answer_ka=DEMO_ANSWER[0],
+                answer_en=DEMO_ANSWER[1],
+                sort_order=position,
+            )
+    return f"{sum(len(q) for _g, q in FAQ)} demo questions (placeholder answers)"

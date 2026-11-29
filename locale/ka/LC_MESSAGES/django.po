@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 02:04+0400\n"
+"POT-Creation-Date: 2026-11-29 22:11+0400\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -169,7 +169,8 @@ msgid "product"
 msgstr "პროდუქტი"
 
 #: apps/catalog/admin.py apps/catalog/models.py apps/orders/admin_orders.py
-#: apps/orders/models.py apps/payments/models.py apps/promotions/admin.py
+#: apps/orders/models.py apps/pages/admin.py apps/payments/models.py
+#: apps/promotions/admin.py
 msgid "status"
 msgstr "სტატუსი"
 
@@ -250,6 +251,7 @@ msgid "A hex color like #C8862A."
 msgstr "ფერი hex ფორმატში, მაგ. #C8862A."
 
 #: apps/catalog/models.py apps/orders/admin_orders.py apps/orders/models.py
+#: apps/pages/models.py
 msgid "name"
 msgstr "დასახელება"
 
@@ -286,7 +288,7 @@ msgid "Only top-level categories can be parents (two levels at most)."
 msgstr "მშობელი შეიძლება იყოს მხოლოდ ზედა დონის კატეგორია (მაქსიმუმ ორი დონე)."
 
 #: apps/catalog/models.py apps/orders/admin_orders.py apps/orders/models.py
-#: apps/pages/models.py apps/payments/models.py
+#: apps/pages/admin.py apps/pages/models.py apps/payments/models.py
 msgid "order"
 msgstr "რიგი"
 
@@ -625,6 +627,10 @@ msgid "Search: “%(query)s”"
 msgstr "ძიება: „%(query)s“"
 
 #: apps/core/admin.py
+msgid "two-step sign-in"
+msgstr "ორსაფეხურიანი შესვლა"
+
+#: apps/core/admin.py
 msgid "Brand"
 msgstr "ბრენდი"
 
@@ -654,9 +660,85 @@ msgstr "შეტყობინებები მფლობელისთ�
 msgid "Maintenance"
 msgstr "ტექნიკური სამუშაოები"
 
+#: apps/core/admin_2fa.py
+msgid "Authenticator app"
+msgstr "ავთენტიფიკატორი აპი"
+
+#: apps/core/admin_2fa.py
+msgid "That code didn't match. Check the phone's time is set automatically and enter the newest code."
+msgstr "კოდი არ ემთხვევა. შეამოწმეთ, რომ ტელეფონზე დრო ავტომატურად არის დაყენებული, და შეიყვანეთ უახლესი კოდი."
+
+#: apps/core/admin_2fa.py templates/admin/2fa/setup.html
+msgid "Set up two-step sign-in"
+msgstr "ორსაფეხურიანი შესვლის დაყენება"
+
+#: apps/core/admin_2fa.py templates/admin/2fa/backup_codes.html
+msgid "Your backup codes"
+msgstr "თქვენი სარეზერვო კოდები"
+
+#: apps/core/admin_security.py
+msgid "Code from the authenticator app"
+msgstr "კოდი ავთენტიფიკატორი აპიდან"
+
+#: apps/core/admin_security.py
+msgid "6 digits from the app (a backup code works too). Leave it empty only for the very first sign-in, before two-step sign-in is set up."
+msgstr "6 ციფრი აპიდან (სარეზერვო კოდიც გამოდგება). ცარიელი დატოვეთ მხოლოდ პირველი შესვლისას, სანამ ორსაფეხურიანი შესვლა დაყენდება."
+
+#: apps/core/admin_security.py
+msgid "The code is wrong or has expired. Enter the current code from the app."
+msgstr "კოდი არასწორია ან ვადაგასულია. შეიყვანეთ აპის მიმდინარე კოდი."
+
+#: apps/core/admin_security.py
+msgid "You were signed out for safety. Please sign in again."
+msgstr "უსაფრთხოებისთვის სისტემიდან გამოხვედით. გთხოვთ, ხელახლა შეხვიდეთ."
+
+#: apps/core/admin_security.py templates/admin/lockout.html
+msgid "Sign-in locked"
+msgstr "შესვლა დაბლოკილია"
+
 #: apps/core/apps.py
 msgid "Core"
 msgstr "ძირითადი"
+
+#: apps/core/cookies.py
+msgid "Keeps your cart and checkout between pages (and the shop's own sign-in)."
+msgstr "ინახავს კალათასა და შეკვეთის გაფორმებას გვერდებს შორის (და მაღაზიის თანამშრომლების შესვლას)."
+
+#: apps/core/cookies.py
+msgid "2 weeks"
+msgstr "2 კვირა"
+
+#: apps/core/cookies.py
+msgid "Security: makes sure forms are sent from this site."
+msgstr "უსაფრთხოება: ამოწმებს, რომ ფორმები ამ საიტიდან იგზავნება."
+
+#: apps/core/cookies.py
+msgid "1 year"
+msgstr "1 წელი"
+
+#: apps/core/cookies.py
+msgid "Remembers the language you chose."
+msgstr "იმახსოვრებს არჩეულ ენას."
+
+#: apps/core/cookies.py
+msgid "Remembers the pieces you saved with the heart."
+msgstr "იმახსოვრებს გულით შენახულ ნივთებს."
+
+#: apps/core/cookies.py
+msgid "Carries a short notice to the next page (for example, “Added to cart”)."
+msgstr "მოკლე შეტყობინებას გადასცემს შემდეგ გვერდს (მაგალითად, „დაემატა კალათაში“)."
+
+#: apps/core/cookies.py
+msgid "Until the notice is shown"
+msgstr "შეტყობინების ჩვენებამდე"
+
+#: apps/core/cookies.py
+msgid "Remembers your cookie choice."
+msgstr "იმახსოვრებს ქუქი-ფაილების შესახებ თქვენს არჩევანს."
+
+#: apps/core/cookies.py
+msgid "12 months"
+msgstr "12 თვე"
 
 #: apps/core/fields.py
 msgid "Use at most 2 decimal places."
@@ -751,6 +833,14 @@ msgid "Optional one-line message at the top of every page."
 msgstr "არასავალდებულო ერთხაზიანი შეტყობინება ყველა გვერდის ზედა ნაწილში."
 
 #: apps/core/models.py
+msgid "extra line in the contact auto-reply"
+msgstr "დამატებითი სტრიქონი საკონტაქტო ავტოპასუხში"
+
+#: apps/core/models.py
+msgid "Optional. Added to the automatic reply a customer gets after writing through the contact form (for example, when you usually answer). Empty = no extra line."
+msgstr "არასავალდებულო. ემატება ავტომატურ პასუხს, რომელსაც მომხმარებელი საკონტაქტო ფორმით მოწერის შემდეგ იღებს (მაგალითად, როდის პასუხობთ ჩვეულებრივ). ცარიელი = დამატებითი სტრიქონის გარეშე."
+
+#: apps/core/models.py
 msgid "maintenance mode"
 msgstr "ტექნიკური სამუშაოების რეჟიმი"
 
@@ -770,6 +860,25 @@ msgstr "შეიყვანეთ სწორი ტელეფონის 
 msgid "The recipient's number must be Georgian (+995)."
 msgstr "მიმღების ნომერი უნდა იყოს ქართული (+995)."
 
+#: apps/core/ratelimit.py
+msgid "Too many attempts. Please wait a few minutes and try again."
+msgstr "ძალიან ბევრი მცდელობა. გთხოვთ, რამდენიმე წუთი მოიცადოთ და სცადოთ თავიდან."
+
+#: apps/core/security_emails.py
+#, python-format
+msgid "Admin sign-in locked for %(username)s"
+msgstr "მართვის პანელში შესვლა დაიბლოკა: %(username)s"
+
+#: apps/core/security_emails.py
+#, python-format
+msgid "Two-step sign-in set up for %(username)s"
+msgstr "ორსაფეხურიანი შესვლა დაყენდა: %(username)s"
+
+#: apps/core/security_emails.py
+#, python-format
+msgid "Two-step sign-in reset for %(username)s"
+msgstr "ორსაფეხურიანი შესვლა გაუქმდა: %(username)s"
+
 #: apps/core/templatetags/navigation.py
 msgctxt "main nav"
 msgid "New Arrivals"
@@ -783,6 +892,11 @@ msgstr "ფასდაკლება"
 #: templates/pages/about.html
 msgid "About"
 msgstr "ჩვენ შესახებ"
+
+#: apps/core/views.py templates/components/footer.html
+#: templates/core/cookie_settings.html
+msgid "Cookie settings"
+msgstr "ქუქი-ფაილების პარამეტრები"
 
 #: apps/orders/admin.py apps/orders/admin_orders.py apps/orders/models.py
 #: tests/core/test_georgian.py
@@ -833,7 +947,7 @@ msgstr "მიტანილად მონიშვნა"
 msgid "Cancel order"
 msgstr "შეკვეთის გაუქმება"
 
-#: apps/orders/admin_orders.py
+#: apps/orders/admin_orders.py apps/pages/admin.py
 msgid "show"
 msgstr "ჩვენება"
 
@@ -886,6 +1000,20 @@ msgstr "გადახდა და თანხმობები"
 msgid "Notes"
 msgstr "შენიშვნები"
 
+#: apps/orders/admin_orders.py
+msgid "Remove personal data (on the customer's request)"
+msgstr "პერსონალური მონაცემების წაშლა (მყიდველის მოთხოვნით)"
+
+#: apps/orders/admin_orders.py
+#, python-format
+msgid "Personal data removed from %(count)s orders."
+msgstr "პერსონალური მონაცემები წაიშალა %(count)s შეკვეთიდან."
+
+#: apps/orders/admin_orders.py templates/admin/orders/order/anonymize.html
+#: templates/admin/orders/order/change_form.html
+msgid "Remove personal data"
+msgstr "პერსონალური მონაცემების წაშლა"
+
 #: apps/orders/admin_orders.py apps/orders/models.py
 msgid "needs attention"
 msgstr "საჭიროებს ყურადღებას"
@@ -894,11 +1022,17 @@ msgstr "საჭიროებს ყურადღებას"
 msgid "customer"
 msgstr "მყიდველი"
 
-#: apps/orders/admin_orders.py apps/orders/models.py
+#: apps/orders/admin_orders.py templates/admin/orders/order/change_form.html
+msgid "Personal data removed"
+msgstr "პერსონალური მონაცემები წაშლილია"
+
+#: apps/orders/admin_orders.py apps/orders/models.py apps/pages/admin.py
+#: apps/pages/models.py
 msgid "phone"
 msgstr "ტელეფონი"
 
-#: apps/orders/admin_orders.py apps/orders/models.py
+#: apps/orders/admin_orders.py apps/orders/models.py apps/pages/admin.py
+#: apps/pages/models.py
 msgid "email"
 msgstr "ელფოსტა"
 
@@ -966,6 +1100,16 @@ msgid "Mark refunded"
 msgstr "თანხა დაბრუნებულია"
 
 #: apps/orders/admin_orders.py
+#, python-format
+msgid "Personal data removed from order %(number)s."
+msgstr "პერსონალური მონაცემები წაიშალა შეკვეთიდან %(number)s."
+
+#: apps/orders/admin_orders.py
+#, python-format
+msgid "Remove personal data — order %(number)s"
+msgstr "პერსონალური მონაცემების წაშლა — შეკვეთა %(number)s"
+
+#: apps/orders/admin_orders.py
 msgid "Marked as resolved."
 msgstr "მონიშნულია მოგვარებულად."
 
@@ -978,7 +1122,23 @@ msgstr "შეკვეთა %(number)s — მოგვარება"
 msgid "Resolved"
 msgstr "მოგვარებულია"
 
+#: apps/orders/admin_orders.py
+#, python-format
+msgid "%(label)s (v%(version)s)"
+msgstr "%(label)s (ვერსია %(version)s)"
+
+#: apps/orders/admin_orders.py
+#, python-format
+msgid "%(label)s (no text yet)"
+msgstr "%(label)s (ტექსტი ჯერ არ იყო)"
+
+#: apps/orders/admin_orders.py
+#, python-format
+msgid "Not changed: %(numbers)s. Only delivered or cancelled orders can be anonymized (and each only once)."
+msgstr "არ შეიცვალა: %(numbers)s. ანონიმიზაცია შესაძლებელია მხოლოდ მიტანილ ან გაუქმებულ შეკვეთაზე (და თითოეულზე მხოლოდ ერთხელ)."
+
 #: apps/orders/apps.py config/settings/base.py
+#: templates/admin/orders/order/anonymize.html
 msgid "Orders"
 msgstr "შეკვეთები"
 
@@ -1039,12 +1199,12 @@ msgstr "სახელი"
 msgid "Last name"
 msgstr "გვარი"
 
-#: apps/orders/forms.py templates/core/styleguide.html
+#: apps/orders/forms.py apps/pages/forms.py templates/core/styleguide.html
 #: templates/pages/contact.html
 msgid "Email"
 msgstr "ელფოსტა"
 
-#: apps/orders/forms.py templates/core/styleguide.html
+#: apps/orders/forms.py apps/pages/forms.py templates/core/styleguide.html
 #: templates/pages/contact.html
 msgid "Phone"
 msgstr "ტელეფონი"
@@ -1185,7 +1345,7 @@ msgstr "თბილისი"
 msgid "Awaiting payment"
 msgstr "ელოდება გადახდას"
 
-#: apps/orders/models.py templates/core/styleguide.html
+#: apps/orders/models.py apps/pages/admin.py templates/core/styleguide.html
 msgid "New"
 msgstr "ახალი"
 
@@ -1247,11 +1407,11 @@ msgstr "საქართველოს ბანკი"
 msgid "TBC Bank"
 msgstr "თიბისი ბანკი"
 
-#: apps/orders/models.py
+#: apps/orders/models.py apps/pages/models.py
 msgid "order number"
 msgstr "შეკვეთის ნომერი"
 
-#: apps/orders/models.py
+#: apps/orders/models.py apps/pages/models.py
 msgid "language"
 msgstr "ენა"
 
@@ -1316,6 +1476,15 @@ msgid "consents given"
 msgstr "თანხმობის დრო"
 
 #: apps/orders/models.py
+msgid "terms version"
+msgstr "წესების ვერსია"
+
+#: apps/orders/models.py
+msgid "privacy policy version"
+msgstr "კონფიდენციალურობის პოლიტიკის ვერსია"
+
+#: apps/orders/models.py templates/emails/security_lockout.html
+#: templates/emails/security_lockout.txt
 msgid "IP address"
 msgstr "IP მისამართი"
 
@@ -1355,6 +1524,10 @@ msgstr "გაუქმების მიზეზი"
 msgid "what needs attention"
 msgstr "რას საჭიროებს"
 
+#: apps/orders/models.py apps/pages/models.py
+msgid "personal data removed"
+msgstr "პერსონალური მონაცემები წაშლილია"
+
 #: apps/orders/models.py
 msgid "placed"
 msgstr "შეკვეთის დრო"
@@ -1379,7 +1552,7 @@ msgstr "ნივთი"
 msgid "items"
 msgstr "ნივთები"
 
-#: apps/orders/models.py
+#: apps/orders/models.py apps/pages/admin.py
 msgid "from"
 msgstr "საიდან"
 
@@ -1445,6 +1618,14 @@ msgstr "15 წუთში არ გადაიხადა; ნივთე�
 msgid "The payment did not go through."
 msgstr "გადახდა ვერ შესრულდა."
 
+#: apps/orders/services/privacy.py
+msgid "Only delivered or cancelled orders can be anonymized (an open order still needs the address)."
+msgstr "ანონიმიზაცია შესაძლებელია მხოლოდ მიტანილ ან გაუქმებულ შეკვეთაზე (ღია შეკვეთას მისამართი ჯერ კიდევ სჭირდება)."
+
+#: apps/orders/services/privacy.py
+msgid "Personal data removed on request."
+msgstr "პერსონალური მონაცემები წაიშალა მოთხოვნით."
+
 #: apps/orders/views.py
 msgid "Placed"
 msgstr "გაფორმებულია"
@@ -1459,13 +1640,99 @@ msgstr "შეკვეთა %(number)s"
 msgid "Buttons"
 msgstr "ღილაკები"
 
-#: apps/pages/admin.py apps/pages/models.py
-msgid "text"
-msgstr "ტექსტი"
+#: apps/pages/admin.py
+msgid "Georgian text"
+msgstr "ქართული ტექსტი"
 
-#: apps/pages/apps.py
+#: apps/pages/admin.py
+msgid "English text"
+msgstr "ინგლისური ტექსტი"
+
+#: apps/pages/admin.py
+msgid "questions"
+msgstr "კითხვები"
+
+#: apps/pages/admin.py
+msgid "Handled"
+msgstr "დამუშავებულია"
+
+#: apps/pages/admin.py
+msgid "All messages"
+msgstr "ყველა შეტყობინება"
+
+#: apps/pages/admin.py
+msgid "Waiting for an answer"
+msgstr "პასუხს ელოდება"
+
+#: apps/pages/admin.py
+msgid "Answer"
+msgstr "პასუხი"
+
+#: apps/pages/admin.py
+msgid "Mark as handled"
+msgstr "დამუშავებულად მონიშვნა"
+
+#: apps/pages/admin.py
+msgid "Remove personal data (on the sender's request)"
+msgstr "პერსონალური მონაცემების წაშლა (გამომგზავნის მოთხოვნით)"
+
+#: apps/pages/admin.py
+msgid "Personal data removed."
+msgstr "პერსონალური მონაცემები წაიშალა."
+
+#: apps/pages/admin.py apps/pages/models.py
+msgid "message"
+msgstr "შეტყობინება"
+
+#: apps/pages/admin.py apps/pages/models.py
+msgid "received"
+msgstr "მიღებულია"
+
+#: apps/pages/admin.py
+msgid "Re: your message"
+msgstr "Re: თქვენი შეტყობინება"
+
+#: apps/pages/admin.py
+msgid "Reply to"
+msgstr "პასუხი:"
+
+#: apps/pages/admin.py templates/emails/owner_contact.html
+#: templates/emails/owner_contact.txt
+msgid "not found"
+msgstr "ვერ მოიძებნა"
+
+#: apps/pages/apps.py config/settings/base.py
 msgid "Pages"
 msgstr "გვერდები"
+
+#: apps/pages/emails.py
+msgid "We received your message"
+msgstr "თქვენი შეტყობინება მივიღეთ"
+
+#: apps/pages/emails.py
+#, python-format
+msgid "New message from %(name)s"
+msgstr "ახალი შეტყობინება: %(name)s"
+
+#: apps/pages/forms.py templates/pages/legal.html
+msgid "Name"
+msgstr "სახელი"
+
+#: apps/pages/forms.py
+msgid "Order number"
+msgstr "შეკვეთის ნომერი"
+
+#: apps/pages/forms.py
+msgid "If your message is about an order, for example 26-1001."
+msgstr "თუ შეტყობინება შეკვეთას ეხება, მაგალითად 26-1001."
+
+#: apps/pages/forms.py
+msgid "Message"
+msgstr "შეტყობინება"
+
+#: apps/pages/forms.py
+msgid "Order numbers look like 26-1001."
+msgstr "შეკვეთის ნომერი ასე გამოიყურება: 26-1001."
 
 #: apps/pages/models.py
 msgid "A shop path such as /shop/new/ (the language is added automatically) or a full https:// address."
@@ -1528,21 +1795,90 @@ msgid "Privacy policy"
 msgstr "კონფიდენციალურობის პოლიტიკა"
 
 #: apps/pages/models.py
+msgid "Shipping and returns"
+msgstr "მიწოდება და დაბრუნება"
+
+#: apps/pages/models.py templates/components/cookie_banner.html
+msgid "Cookie policy"
+msgstr "ქუქი-ფაილების პოლიტიკა"
+
+#: apps/pages/models.py
 msgid "page"
 msgstr "გვერდი"
+
+#: apps/pages/models.py
+msgid "text"
+msgstr "ტექსტი"
 
 #: apps/pages/models.py
 msgid "legal page"
 msgstr "იურიდიული გვერდი"
 
 #: apps/pages/models.py
+msgid "version"
+msgstr "ვერსია"
+
+#: apps/pages/models.py
+msgid "Goes up by one every time the text changes. Orders record the version of the terms and privacy policy the customer accepted."
+msgstr "ყოველი ტექსტის შეცვლისას ერთით იზრდება. შეკვეთა ინახავს წესებისა და კონფიდენციალურობის პოლიტიკის იმ ვერსიას, რომელსაც მყიდველი დაეთანხმა."
+
+#: apps/pages/models.py
+msgid "text last changed"
+msgstr "ტექსტი ბოლოს შეიცვალა"
+
+#: apps/pages/models.py
 msgid "pages"
 msgstr "გვერდები"
+
+#: apps/pages/models.py
+msgid "FAQ group"
+msgstr "კითხვების ჯგუფი"
+
+#: apps/pages/models.py config/settings/base.py
+msgid "FAQ groups"
+msgstr "კითხვების ჯგუფები"
+
+#: apps/pages/models.py
+msgid "group"
+msgstr "ჯგუფი"
+
+#: apps/pages/models.py
+msgid "question"
+msgstr "კითხვა"
+
+#: apps/pages/models.py
+msgid "answer"
+msgstr "პასუხი"
+
+#: apps/pages/models.py config/settings/base.py
+#: templates/components/footer.html
+msgid "FAQ"
+msgstr "ხშირად დასმული კითხვები"
+
+#: apps/pages/models.py
+msgid "handled"
+msgstr "დამუშავდა"
+
+#: apps/pages/models.py
+msgid "contact message"
+msgstr "საკონტაქტო შეტყობინება"
+
+#: apps/pages/models.py
+msgid "contact messages"
+msgstr "საკონტაქტო შეტყობინებები"
+
+#: apps/pages/views.py
+msgid "Too many messages. Please wait a while and try again."
+msgstr "ძალიან ბევრი შეტყობინება. გთხოვთ, ცოტა ხანს მოიცადოთ და სცადოთ თავიდან."
 
 #: apps/pages/views.py templates/components/header.html
 #: templates/pages/account.html
 msgid "Account"
 msgstr "ანგარიში"
+
+#: apps/pages/views.py templates/pages/faq.html
+msgid "Frequently asked questions"
+msgstr "ხშირად დასმული კითხვები"
 
 #: apps/payments/apps.py
 msgid "Payments"
@@ -1740,12 +2076,16 @@ msgid "Sales"
 msgstr "ფასდაკლებები"
 
 #: config/settings/base.py
-msgid "Home page"
-msgstr "მთავარი გვერდი"
-
-#: config/settings/base.py
 msgid "Hero slides"
 msgstr "მთავარი ბანერი"
+
+#: config/settings/base.py
+msgid "Legal pages"
+msgstr "სამართლებრივი გვერდები"
+
+#: config/settings/base.py
+msgid "Contact messages"
+msgstr "საკონტაქტო შეტყობინებები"
 
 #: config/settings/base.py
 msgid "Delivery options"
@@ -1756,12 +2096,12 @@ msgid "Settings"
 msgstr "პარამეტრები"
 
 #: config/settings/base.py
-msgid "Terms and privacy"
-msgstr "წესები და კონფიდენციალურობა"
-
-#: config/settings/base.py
 msgid "Users"
 msgstr "მომხმარებლები"
+
+#: config/settings/base.py
+msgid "Sign-in attempts"
+msgstr "შესვლის მცდელობები"
 
 #: templates/404.html
 msgid "Page not found"
@@ -1779,6 +2119,135 @@ msgstr "შესაძლოა, ნივთმა, რომელსაც �
 msgid "Back to the home page"
 msgstr "მთავარ გვერდზე დაბრუნება"
 
+#: templates/admin/2fa/backup_codes.html
+msgid "Two-step sign-in is on."
+msgstr "ორსაფეხურიანი შესვლა ჩართულია."
+
+#: templates/admin/2fa/backup_codes.html
+msgid "If the phone is lost or replaced, each of these codes signs you in once instead of the app's code. Print them or save them in a password manager — not on the same phone. They are shown only now."
+msgstr "თუ ტელეფონი დაიკარგა ან შეიცვალა, თითოეული კოდით ერთხელ შეგიძლიათ შესვლა აპის კოდის ნაცვლად. დაბეჭდეთ ან შეინახეთ პაროლების მენეჯერში — არა იმავე ტელეფონზე. კოდები მხოლოდ ახლა ჩანს."
+
+#: templates/admin/2fa/backup_codes.html
+msgid "No codes left and no phone? Someone with server access runs “manage.py reset_2fa” with your username; you then set up the app again."
+msgstr "აღარც კოდი გაქვთ და აღარც ტელეფონი? სერვერზე წვდომის მქონე ადამიანი გაუშვებს „manage.py reset_2fa“-ს თქვენი მომხმარებლის სახელით; შემდეგ აპს თავიდან დააყენებთ."
+
+#: templates/admin/2fa/backup_codes.html
+msgid "Print the codes"
+msgstr "კოდების დაბეჭდვა"
+
+#: templates/admin/2fa/backup_codes.html
+msgid "I have saved them — continue"
+msgstr "შევინახე — გაგრძელება"
+
+#: templates/admin/2fa/setup.html
+msgid "Every staff account signs in with a password and a code from a phone app. This takes two minutes, once."
+msgstr "ყველა თანამშრომელი შედის პაროლითა და ტელეფონის აპის კოდით. დაყენებას ორი წუთი სჭირდება, მხოლოდ ერთხელ."
+
+#: templates/admin/2fa/setup.html
+msgid "Install an authenticator app"
+msgstr "დააინსტალირეთ ავთენტიფიკატორი აპი"
+
+#: templates/admin/2fa/setup.html
+msgid "For example Google Authenticator, Microsoft Authenticator, Aegis (Android) or 2FAS — free in the App Store or Google Play."
+msgstr "მაგალითად Google Authenticator, Microsoft Authenticator, Aegis (Android) ან 2FAS — უფასოა App Store-სა და Google Play-ში."
+
+#: templates/admin/2fa/setup.html
+msgid "Scan this code with the app"
+msgstr "დაასკანერეთ ეს კოდი აპით"
+
+#: templates/admin/2fa/setup.html
+msgid "In the app: “+” or “Add account”, then “Scan a QR code”."
+msgstr "აპში: „+“ ან „Add account“, შემდეგ „Scan a QR code“."
+
+#: templates/admin/2fa/setup.html
+msgid "QR code for the authenticator app"
+msgstr "QR კოდი ავთენტიფიკატორი აპისთვის"
+
+#: templates/admin/2fa/setup.html
+msgid "Can't scan? Type the key instead"
+msgstr "ვერ ასკანერებთ? აკრიფეთ გასაღები"
+
+#: templates/admin/2fa/setup.html
+msgid "Choose “Enter a setup key”, account type “Time based”, and type:"
+msgstr "აირჩიეთ „Enter a setup key“, ტიპი „Time based“, და აკრიფეთ:"
+
+#: templates/admin/2fa/setup.html
+msgid "Enter the 6-digit code the app shows"
+msgstr "შეიყვანეთ აპში ნაჩვენები 6-ციფრიანი კოდი"
+
+#: templates/admin/2fa/setup.html
+msgid "Code"
+msgstr "კოდი"
+
+#: templates/admin/2fa/setup.html
+msgid "Confirm and continue"
+msgstr "დადასტურება და გაგრძელება"
+
+#: templates/admin/2fa/setup.html
+msgid "Sign out"
+msgstr "გამოსვლა"
+
+#: templates/admin/lockout.html
+msgid "Too many wrong attempts."
+msgstr "ძალიან ბევრი არასწორი მცდელობა."
+
+#: templates/admin/lockout.html
+#, python-format
+msgid "For safety, signing in with this username from this connection is paused for %(hours)s hour. Please try again later."
+msgid_plural "For safety, signing in with this username from this connection is paused for %(hours)s hours. Please try again later."
+msgstr[0] "უსაფრთხოებისთვის ამ მომხმარებლის სახელით ამ კავშირიდან შესვლა %(hours)s საათით შეჩერებულია. გთხოვთ, სცადოთ მოგვიანებით."
+msgstr[1] "უსაფრთხოებისთვის ამ მომხმარებლის სახელით ამ კავშირიდან შესვლა %(hours)s საათით შეჩერებულია. გთხოვთ, სცადოთ მოგვიანებით."
+
+#: templates/admin/lockout.html
+msgid "If it wasn't you, tell the shop owner: the owner gets an email about every lockout."
+msgstr "თუ ეს თქვენ არ იყავით, აცნობეთ მაღაზიის მფლობელს: ყოველი დაბლოკვის შესახებ მფლობელი ელფოსტას იღებს."
+
+#: templates/admin/login.html
+msgid "Django site admin"
+msgstr "საიტის მართვა"
+
+#: templates/admin/login.html
+msgid "Welcome back to"
+msgstr "კეთილი იყოს თქვენი დაბრუნება:"
+
+#: templates/admin/login.html
+#, python-format
+msgid "You are authenticated as %(username)s, but are not authorized to access this page. Would you like to login to a different account?"
+msgstr "თქვენ შესული ხართ, როგორც %(username)s, მაგრამ ამ გვერდზე წვდომა არ გაქვთ. გსურთ სხვა ანგარიშით შესვლა?"
+
+#: templates/admin/login.html
+msgid "Log in"
+msgstr "შესვლა"
+
+#: templates/admin/login.html
+msgid "Forgotten your password or username?"
+msgstr "დაგავიწყდათ პაროლი ან მომხმარებლის სახელი?"
+
+#: templates/admin/orders/order/anonymize.html
+msgid "This can't be undone."
+msgstr "ამის გაუქმება შეუძლებელია."
+
+#: templates/admin/orders/order/anonymize.html
+msgid "Removed: name, email, phone, street address, gift recipient, gift note, delivery notes, all notes, IP address and browser, personal values in the bank data, and the text of contact messages about these orders. The old order-page link stops working."
+msgstr "წაიშლება: სახელი, ელფოსტა, ტელეფონი, ქუჩის მისამართი, საჩუქრის მიმღები, საჩუქრის ბარათის ტექსტი, მიწოდების შენიშვნები, ყველა შენიშვნა, IP მისამართი და ბრაუზერი, პერსონალური მნიშვნელობები ბანკის მონაცემებში და ამ შეკვეთებზე მოწერილი შეტყობინებების ტექსტი. შეკვეთის გვერდის ძველი ბმული აღარ იმუშავებს."
+
+#: templates/admin/orders/order/anonymize.html
+msgid "Kept: order number, dates, pieces, prices and totals, payment status, delivery method and city, consents."
+msgstr "რჩება: შეკვეთის ნომერი, თარიღები, ნივთები, ფასები და ჯამები, გადახდის სტატუსი, მიწოდების ხერხი და ქალაქი, თანხმობები."
+
+#: templates/admin/orders/order/anonymize.html
+msgid "Emails already sent and the bank's own records can't be changed from here."
+msgstr "უკვე გაგზავნილ წერილებსა და ბანკის საკუთარ ჩანაწერებს აქედან ვერ შეცვლით."
+
+#: templates/admin/orders/order/anonymize.html
+msgid "Left as they are (still open, or already anonymized)"
+msgstr "უცვლელად რჩება (ჯერ ღიაა ან უკვე ანონიმიზებულია)"
+
+#: templates/admin/orders/order/anonymize.html
+#: templates/admin/orders/order/confirm.html
+msgid "Back"
+msgstr "უკან"
+
 #: templates/admin/orders/order/change_form.html
 msgid "Needs attention"
 msgstr "საჭიროებს ყურადღებას"
@@ -1786,6 +2255,11 @@ msgstr "საჭიროებს ყურადღებას"
 #: templates/admin/orders/order/change_form.html
 msgid "Mark as resolved"
 msgstr "მოგვარებულად მონიშვნა"
+
+#: templates/admin/orders/order/change_form.html
+#, python-format
+msgid "On the customer's request, %(date)s."
+msgstr "მყიდველის მოთხოვნით, %(date)s."
 
 #: templates/admin/orders/order/change_form.html
 msgid "Packing slip"
@@ -1798,10 +2272,6 @@ msgstr "მიმღები (საჩუქარი)"
 #: templates/admin/orders/order/change_form.html
 msgid "Buyer"
 msgstr "მყიდველი"
-
-#: templates/admin/orders/order/confirm.html
-msgid "Back"
-msgstr "უკან"
 
 #: templates/admin/orders/order/slip.html
 #, python-format
@@ -1962,7 +2432,7 @@ msgstr "დაამატეთ კიდევ %(amount)s და მიწო�
 msgid "Delivery is added at checkout, once we know the address."
 msgstr "მიწოდების ღირებულება დაემატება შეკვეთისას, მისამართის მითითების შემდეგ."
 
-#: templates/catalog/_filter_fields.html
+#: templates/catalog/_filter_fields.html templates/pages/legal.html
 msgid "Type"
 msgstr "ტიპი"
 
@@ -2015,7 +2485,7 @@ msgstr "სლაიდი"
 msgid "Open photo full screen"
 msgstr "ფოტოს სრულ ეკრანზე გახსნა"
 
-#: templates/catalog/_gallery.html
+#: templates/catalog/_gallery.html templates/components/cookie_banner.html
 msgid "Close"
 msgstr "დახურვა"
 
@@ -2204,6 +2674,38 @@ msgstr "„%(name)s“ — ვარიანტის არჩევა"
 msgid "Loading…"
 msgstr "იტვირთება…"
 
+#: templates/components/cookie_banner.html templates/components/footer.html
+msgid "Cookies"
+msgstr "ქუქი-ფაილები"
+
+#: templates/components/cookie_banner.html
+msgid "The shop uses only the cookies it needs to work. With your permission it would also use analytics cookies to learn how the site is used."
+msgstr "მაღაზია იყენებს მხოლოდ მუშაობისთვის აუცილებელ ქუქი-ფაილებს. თქვენი ნებართვით გამოიყენებდა ანალიტიკურ ქუქი-ფაილებსაც, რომ გაიგოს, როგორ სარგებლობენ საიტით."
+
+#: templates/components/cookie_banner.html
+msgid "The shop uses only the cookies it needs to work. There are no analytics cookies yet; your choice will apply if they are ever added."
+msgstr "მაღაზია იყენებს მხოლოდ მუშაობისთვის აუცილებელ ქუქი-ფაილებს. ანალიტიკური ქუქი-ფაილები ჯერ არ არის; თქვენი არჩევანი იმოქმედებს, თუ ოდესმე დაემატება."
+
+#: templates/components/cookie_banner.html
+msgid "You haven't chosen yet."
+msgstr "ჯერ არ აგირჩევიათ."
+
+#: templates/components/cookie_banner.html
+msgid "Your choice: analytics allowed."
+msgstr "თქვენი არჩევანი: ანალიტიკა დაშვებულია."
+
+#: templates/components/cookie_banner.html
+msgid "Your choice: essential cookies only."
+msgstr "თქვენი არჩევანი: მხოლოდ აუცილებელი ქუქი-ფაილები."
+
+#: templates/components/cookie_banner.html
+msgid "Reject"
+msgstr "უარყოფა"
+
+#: templates/components/cookie_banner.html
+msgid "Accept"
+msgstr "დათანხმება"
+
 #: templates/components/empty_state.html
 msgid "Your cart is empty"
 msgstr "კალათა ცარიელია"
@@ -2241,10 +2743,6 @@ msgstr "ინფორმაცია"
 msgid "Shipping & returns"
 msgstr "მიწოდება და დაბრუნება"
 
-#: templates/components/footer.html
-msgid "FAQ"
-msgstr "ხშირად დასმული კითხვები"
-
 #: templates/components/footer.html templates/components/header.html
 msgid "Home"
 msgstr "მთავარი"
@@ -2264,10 +2762,6 @@ msgstr "წესები და პირობები"
 #: templates/components/footer.html
 msgid "Privacy"
 msgstr "კონფიდენციალურობა"
-
-#: templates/components/footer.html
-msgid "Cookies"
-msgstr "ქუქი-ფაილები"
 
 #: templates/components/footer.html
 msgid "Payment methods"
@@ -2316,6 +2810,14 @@ msgstr "შეიყვანეთ სწორი ელფოსტის მ
 #: templates/core/styleguide.html
 msgid "I agree to the Terms and the Privacy Policy"
 msgstr "ვეთანხმები წესებსა და პირობებს და კონფიდენციალურობის პოლიტიკას"
+
+#: templates/core/too_many.html
+msgid "Please wait a moment"
+msgstr "გთხოვთ, ცოტა მოიცადოთ"
+
+#: templates/core/too_many.html
+msgid "Back to the shop"
+msgstr "მაღაზიაში დაბრუნება"
 
 #: templates/emails/_delivery.html templates/emails/_delivery.txt
 #: templates/orders/_detail_partial.html
@@ -2381,6 +2883,22 @@ msgstr "მივიღეთ თქვენი გადახდა შეკ
 msgid "Questions? Just reply to this email."
 msgstr "კითხვები გაქვთ? უბრალოდ უპასუხეთ ამ წერილს."
 
+#: templates/emails/contact_auto_reply.html
+#: templates/emails/contact_auto_reply.txt
+msgid "Thank you for writing. Your message has arrived."
+msgstr "გმადლობთ, რომ მოგვწერეთ. თქვენი შეტყობინება მივიღეთ."
+
+#: templates/emails/contact_auto_reply.html
+#: templates/emails/contact_auto_reply.txt
+#, python-format
+msgid "Thank you, %(name)s"
+msgstr "გმადლობთ, %(name)s"
+
+#: templates/emails/contact_auto_reply.html
+#: templates/emails/contact_auto_reply.txt
+msgid "Your message"
+msgstr "თქვენი შეტყობინება"
+
 #: templates/emails/delivered.html
 msgid "Your pieces have arrived."
 msgstr "თქვენი ნივთები მიტანილია."
@@ -2404,7 +2922,7 @@ msgid "Order %(number)s needs attention"
 msgstr "შეკვეთა %(number)s საჭიროებს ყურადღებას"
 
 #: templates/emails/owner_attention.html templates/emails/owner_cancelled.html
-#: templates/emails/owner_new_order.html
+#: templates/emails/owner_contact.html templates/emails/owner_new_order.html
 msgid "Open in the admin"
 msgstr "ადმინში გახსნა"
 
@@ -2412,10 +2930,69 @@ msgstr "ადმინში გახსნა"
 msgid "Remember to refund the payment in the bank's merchant portal, then mark the order as refunded."
 msgstr "არ დაგავიწყდეთ თანხის დაბრუნება ბანკის მერჩანტ-პორტალში, შემდეგ კი შეკვეთის მონიშვნა დაბრუნებულად."
 
+#: templates/emails/owner_contact.html templates/emails/owner_contact.txt
+#, python-format
+msgid "Message from %(name)s"
+msgstr "შეტყობინება: %(name)s"
+
+#: templates/emails/owner_contact.html templates/emails/owner_contact.txt
+#: templates/payments/fake_bank.html
+msgid "Order"
+msgstr "შეკვეთა"
+
+#: templates/emails/owner_contact.html templates/emails/owner_contact.txt
+msgid "Press Reply in your mail app to answer the customer directly."
+msgstr "მომხმარებელს პირდაპირ რომ უპასუხოთ, ფოსტის აპში დააჭირეთ „პასუხს“."
+
 #: templates/emails/owner_new_order.html templates/emails/owner_new_order.txt
 #, python-format
 msgid "New order %(number)s"
 msgstr "ახალი შეკვეთა %(number)s"
+
+#: templates/emails/security_lockout.html templates/emails/security_lockout.txt
+msgid "Admin sign-in locked"
+msgstr "მართვის პანელში შესვლა დაიბლოკა"
+
+#: templates/emails/security_lockout.html templates/emails/security_lockout.txt
+msgid "Too many wrong passwords or codes: signing in was paused for an hour."
+msgstr "ძალიან ბევრი არასწორი პაროლი ან კოდი: შესვლა ერთი საათით შეჩერდა."
+
+#: templates/emails/security_lockout.html templates/emails/security_lockout.txt
+msgid "Username tried"
+msgstr "ცდილი მომხმარებლის სახელი"
+
+#: templates/emails/security_lockout.html templates/emails/security_lockout.txt
+msgid "Time"
+msgstr "დრო"
+
+#: templates/emails/security_lockout.html templates/emails/security_lockout.txt
+msgid "If this wasn't one of the staff, nothing else is needed: the lockout stopped it. If it keeps happening, tell whoever runs the server."
+msgstr "თუ ეს თანამშრომელი არ იყო, მეტი არაფერია საჭირო: დაბლოკვამ შეაჩერა. თუ ეს მეორდება, აცნობეთ სერვერის მომვლელს."
+
+#: templates/emails/security_new_device.html
+#: templates/emails/security_new_device.txt
+msgid "Two-step sign-in set up"
+msgstr "ორსაფეხურიანი შესვლა დაყენდა"
+
+#: templates/emails/security_new_device.html
+#: templates/emails/security_new_device.txt
+#, python-format
+msgid "%(username)s connected an authenticator app to the shop admin (%(when)s)."
+msgstr "%(username)s-მა მართვის პანელს ავთენტიფიკატორი აპი დაუკავშირა (%(when)s)."
+
+#: templates/emails/security_new_device.html
+#: templates/emails/security_new_device.txt
+msgid "If nobody on the staff did this, change that account's password and ask whoever runs the server to reset its two-step sign-in."
+msgstr "თუ ეს არცერთ თანამშრომელს არ გაუკეთებია, შეცვალეთ ამ ანგარიშის პაროლი და სთხოვეთ სერვერის მომვლელს, გააუქმოს მისი ორსაფეხურიანი შესვლა."
+
+#: templates/emails/security_reset.html templates/emails/security_reset.txt
+msgid "Two-step sign-in reset"
+msgstr "ორსაფეხურიანი შესვლა გაუქმდა"
+
+#: templates/emails/security_reset.html templates/emails/security_reset.txt
+#, python-format
+msgid "The authenticator and backup codes of %(username)s were removed on the server (%(when)s). At the next sign-in they set up the app again."
+msgstr "%(username)s-ის ავთენტიფიკატორი და სარეზერვო კოდები სერვერზე წაიშალა (%(when)s). შემდეგი შესვლისას აპი თავიდან უნდა დააყენოს."
 
 #: templates/emails/shipped.html
 #, python-format
@@ -2532,7 +3109,7 @@ msgstr "კითხვები?"
 msgid "Reply to your confirmation email or write to us — mention your order number."
 msgstr "უპასუხეთ დადასტურების წერილს ან მოგვწერეთ — მიუთითეთ შეკვეთის ნომერი."
 
-#: templates/orders/checkout.html
+#: templates/orders/checkout.html templates/pages/_contact_form_partial.html
 msgid "Please check the highlighted fields."
 msgstr "გთხოვთ, გადაამოწმოთ მონიშნული ველები."
 
@@ -2578,6 +3155,27 @@ msgstr "გადახდა"
 msgid "Your pieces are held for 15 minutes while you pay."
 msgstr "გადახდის დროს ნივთები 15 წუთით თქვენთვის იჯავშნება."
 
+#: templates/pages/_contact_form_partial.html
+msgid "Thank you — your message has arrived."
+msgstr "გმადლობთ — თქვენი შეტყობინება მივიღეთ."
+
+#: templates/pages/_contact_form_partial.html
+msgid "We have also sent a copy to your email."
+msgstr "ასლი თქვენს ელფოსტაზეც გამოგიგზავნეთ."
+
+#: templates/pages/_contact_form_partial.html
+msgid "Leave this field empty"
+msgstr "ეს ველი ცარიელი დატოვეთ"
+
+#: templates/pages/_contact_form_partial.html
+#, python-format
+msgid "See our <a class=\"link\" href=\"%(privacy_url)s\">privacy policy</a>."
+msgstr "იხილეთ ჩვენი <a class=\"link\" href=\"%(privacy_url)s\">კონფიდენციალურობის პოლიტიკა</a>."
+
+#: templates/pages/_contact_form_partial.html
+msgid "Send message"
+msgstr "გაგზავნა"
+
 #: templates/pages/about.html
 msgid "The story of the atelier will appear here soon."
 msgstr "ატელიეს ისტორია აქ მალე გამოჩნდება."
@@ -2593,6 +3191,27 @@ msgstr "შეკვეთისთვის ანგარიში არა�
 #: templates/pages/contact.html
 msgid "Questions about a piece, a custom order or delivery — write or call."
 msgstr "კითხვები ნივთზე, ინდივიდუალურ შეკვეთაზე ან მიწოდებაზე — მოგვწერეთ ან დაგვირეკეთ."
+
+#: templates/pages/contact.html
+msgid "Contact details"
+msgstr "საკონტაქტო ინფორმაცია"
+
+#: templates/pages/contact.html
+#, python-format
+msgid "Quick answers may already be in the <a class=\"link\" href=\"%(faq_link)s\">FAQ</a>."
+msgstr "სწრაფი პასუხები შესაძლოა უკვე იყოს <a class=\"link\" href=\"%(faq_link)s\">ხშირად დასმულ კითხვებში</a>."
+
+#: templates/pages/contact.html templates/pages/faq.html
+msgid "Write to us"
+msgstr "მოგვწერეთ"
+
+#: templates/pages/faq.html
+msgid "Questions and answers will appear here soon."
+msgstr "კითხვები და პასუხები აქ მალე გამოჩნდება."
+
+#: templates/pages/faq.html
+msgid "Didn't find your answer?"
+msgstr "პასუხი ვერ იპოვეთ?"
 
 #: templates/pages/home.html
 msgid "Featured"
@@ -2632,13 +3251,37 @@ msgstr "ტექსტს მოგვაწვდის მაღაზიი�
 msgid "Last updated %(date)s"
 msgstr "ბოლოს განახლდა: %(date)s"
 
+#: templates/pages/legal.html
+msgid "Cookies this site sets"
+msgstr "ქუქი-ფაილები, რომლებსაც ეს საიტი იყენებს"
+
+#: templates/pages/legal.html
+msgid "This list is generated from the shop's code, so it always matches what the site does."
+msgstr "ეს სია მაღაზიის კოდიდან იქმნება, ამიტომ ყოველთვის შეესაბამება საიტის რეალურ ქცევას."
+
+#: templates/pages/legal.html
+msgid "Purpose"
+msgstr "დანიშნულება"
+
+#: templates/pages/legal.html
+msgid "Kept for"
+msgstr "ინახება"
+
+#: templates/pages/legal.html
+msgid "Essential"
+msgstr "აუცილებელი"
+
+#: templates/pages/legal.html
+msgid "Analytics (only if you allow it)"
+msgstr "ანალიტიკა (მხოლოდ თქვენი ნებართვით)"
+
+#: templates/pages/legal.html
+msgid "Essential cookies are needed for the cart, checkout and security; they are not used to track you."
+msgstr "აუცილებელი ქუქი-ფაილები საჭიროა კალათის, შეკვეთის გაფორმებისა და უსაფრთხოებისთვის; ისინი თქვენს თვალთვალს არ ემსახურება."
+
 #: templates/payments/fake_bank.html
 msgid "Test payment — no money moves"
 msgstr "სატესტო გადახდა — თანხა არ ირიცხება"
-
-#: templates/payments/fake_bank.html
-msgid "Order"
-msgstr "შეკვეთა"
 
 #: templates/payments/fake_bank.html
 msgid "Amount"

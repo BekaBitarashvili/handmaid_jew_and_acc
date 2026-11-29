@@ -3,14 +3,44 @@
 
 {% block content %}
 <div class="container-site py-16 md:py-24">
-  <div class="mx-auto max-w-2xl">
+  <article class="mx-auto max-w-2xl">
     <h1 class="display">{{ page.title }}</h1>
     {% if page.is_placeholder %}
       <p class="mt-8 border-l-2 border-clay-text bg-shell px-5 py-4 text-cocoa" role="note">{% translate "Text to be provided by the owner." %}</p>
     {% else %}
-      <div class="rich-text mt-8">{{ page.body|safe }}</div>
-      <p class="mt-10 text-small text-taupe-text">{% blocktranslate with date=page.updated_at|date:"j F Y" %}Last updated {{ date }}{% endblocktranslate %}</p>
+      <div class="rich-text mt-8">{{ page.text_for|safe }}</div>
+      {% if page.text_updated_at %}<p class="mt-10 text-small text-taupe-text">{% blocktranslate with date=page.text_updated_at|date:"j F Y" %}Last updated {{ date }}{% endblocktranslate %}</p>{% endif %}
     {% endif %}
-  </div>
+
+    {% if cookies %}
+      <section class="mt-14" aria-labelledby="cookie-list">
+        <h2 id="cookie-list" class="font-serif text-h3 text-espresso">{% translate "Cookies this site sets" %}</h2>
+        <p class="mt-3 text-small text-cocoa">{% translate "This list is generated from the shop's code, so it always matches what the site does." %}</p>
+        <div class="mt-6 overflow-x-auto">
+          <table class="cookie-table w-full text-left text-small">
+            <thead>
+              <tr>
+                <th scope="col">{% translate "Name" %}</th>
+                <th scope="col">{% translate "Purpose" %}</th>
+                <th scope="col">{% translate "Kept for" %}</th>
+                <th scope="col">{% translate "Type" %}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for cookie in cookies %}
+                <tr>
+                  <td data-label="{% translate "Name" %}"><code>{{ cookie.name }}</code></td>
+                  <td data-label="{% translate "Purpose" %}">{{ cookie.purpose }}</td>
+                  <td data-label="{% translate "Kept for" %}">{{ cookie.lifetime }}</td>
+                  <td data-label="{% translate "Type" %}">{% if cookie.is_essential %}{% translate "Essential" %}{% else %}{% translate "Analytics (only if you allow it)" %}{% endif %}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <p class="mt-4 text-small text-cocoa">{% translate "Essential cookies are needed for the cart, checkout and security; they are not used to track you." %}</p>
+      </section>
+    {% endif %}
+  </article>
 </div>
 {% endblock %}

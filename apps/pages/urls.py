@@ -11,4 +11,6 @@ urlpatterns = [
     path("account/", views.account, name="account"),
     path("terms/", views.legal_page, {"key": "terms"}, name="terms"),
     path("privacy/", views.legal_page, {"key": "privacy"}, name="privacy"),
+    path("shipping-returns/", views.legal_page, {"key": "shipping_returns"}, name="shipping"),
+    path("cookies/", views.legal_page, {"key": "cookies"}, name="cookies"),
 ]

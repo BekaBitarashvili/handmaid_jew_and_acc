@@ -723,6 +723,52 @@
     }
   }
 
+  /* Cookie list (Cookie Policy): a table from tablet up, labelled rows on phones. */
+  .cookie-table {
+    border-collapse: collapse;
+    & th {
+      font-weight: 500;
+      color: var(--color-espresso);
+      padding: 0.5rem 1rem 0.5rem 0;
+      border-bottom: 1px solid var(--color-sand);
+    }
+    & td {
+      padding: 0.75rem 1rem 0.75rem 0;
+      border-bottom: 1px solid var(--color-sand);
+      vertical-align: top;
+      color: var(--color-cocoa);
+    }
+    & code {
+      font-size: 0.8125rem;
+      color: var(--color-espresso);
+    }
+    @media (max-width: 47.999rem) {
+      & thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      & tr {
+        display: block;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid var(--color-sand);
+      }
+      & td {
+        display: grid;
+        grid-template-columns: 7rem 1fr;
+        gap: 0.75rem;
+        padding: 0.2rem 0;
+        border: 0;
+      }
+      & td::before {
+        content: attr(data-label);
+        color: var(--color-taupe-text);
+      }
+    }
+  }
+
   /* Product accordions: native <details>; the open/close height animates where
      supported (interpolate-size), and simply snaps elsewhere. */
   .accordion {

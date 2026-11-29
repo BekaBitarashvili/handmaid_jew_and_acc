@@ -133,6 +133,9 @@ class Order(models.Model):
     consent_privacy = models.BooleanField(_("accepted the privacy policy"), default=False)
     consent_marketing = models.BooleanField(_("agreed to news by email"), default=False)
     consented_at = models.DateTimeField(_("consents given"), null=True, blank=True)
+    # Which text was accepted (pages.Page.version; 0 = the page had no text yet).
+    terms_version = models.PositiveIntegerField(_("terms version"), default=0)
+    privacy_version = models.PositiveIntegerField(_("privacy policy version"), default=0)
     ip_address = models.GenericIPAddressField(_("IP address"), null=True, blank=True)
     user_agent = models.CharField(_("browser"), max_length=300, blank=True)
 

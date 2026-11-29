@@ -11,6 +11,7 @@ from apps.catalog.queries import (
     filter_products,
     listed_products,
 )
+from apps.core.cookies import site_cookies
 from apps.core.models import SiteSettings
 from apps.core.seo import Seo, alternates, describe, simple_seo
 from apps.promotions.services import applies, running_sales
@@ -91,14 +92,18 @@ def account(request: HttpRequest) -> HttpResponse:
 
 
 def legal_page(request: HttpRequest, key: str) -> HttpResponse:
-    """Terms / Privacy. Until the owner adds the text, the page says it is coming (and stays
-    out of search results)."""
+    """Terms, Privacy, Shipping & Returns, Cookie Policy. Until the owner adds the text in
+    this language, the page says it is coming (and stays out of search results). The
+    Cookie Policy also lists the cookies the site really sets."""
     page = get_object_or_404(Page, key=key)
     return render(
         request,
         "pages/legal.html",
         {
             "page": page,
-            "seo": simple_seo(request, f"pages:{key}", page.title, noindex=page.is_placeholder),
+            "cookies": site_cookies() if key == Page.Key.COOKIES else None,
+            "seo": simple_seo(
+                request, Page.URL_NAMES[page.key], page.title, noindex=page.is_placeholder
+            ),
         },
     )

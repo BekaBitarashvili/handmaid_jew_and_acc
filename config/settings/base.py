@@ -338,7 +338,7 @@ UNFOLD = {
                 "title": _("Settings"),
                 "items": [
                     {
-                        "title": _("Terms and privacy"),
+                        "title": _("Legal pages"),
                         "icon": "gavel",
                         "link": _admin_url("admin:pages_page_changelist"),
                     },

@@ -12,6 +12,7 @@ from apps.cart.services import Cart, SessionCart, delivery_price
 from apps.catalog.images import rendition
 from apps.catalog.services import inventory
 from apps.core.models import SiteSettings
+from apps.pages.services import accepted_versions
 
 from ..models import DeliveryOption, Order, OrderItem, OrderStatusHistory
 from ..numbers import next_order_number
@@ -171,6 +172,7 @@ def _place_order(session_cart, data, language, ip_address, user_agent) -> Order:
             consent_privacy=data.consent_privacy,
             consent_marketing=data.consent_marketing,
             consented_at=now,
+            **accepted_versions(),
             ip_address=ip_address,
             user_agent=user_agent[:300],
             reservation_expires_at=now + timedelta(minutes=RESERVATION_MINUTES),

@@ -1,5 +1,6 @@
 from django.db import models
 from django.urls import reverse
+from django.utils.html import strip_tags
 from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
 
@@ -69,11 +70,31 @@ class Page(models.Model):
     class Key(models.TextChoices):
         TERMS = "terms", _("Terms and conditions")
         PRIVACY = "privacy", _("Privacy policy")
+        SHIPPING_RETURNS = "shipping_returns", _("Shipping and returns")
+        COOKIES = "cookies", _("Cookie policy")
+
+    # URL name of each page (footer, checkout and the sitemap link to them).
+    URL_NAMES = {
+        Key.TERMS: "pages:terms",
+        Key.PRIVACY: "pages:privacy",
+        Key.SHIPPING_RETURNS: "pages:shipping",
+        Key.COOKIES: "pages:cookies",
+    }
 
     key = models.CharField(_("page"), max_length=20, choices=Key.choices, unique=True)
     title = models.CharField(_("title"), max_length=150)
     body = RichTextField(_("text"), blank=True)
     is_legal = models.BooleanField(_("legal page"), default=True)
+    version = models.PositiveIntegerField(
+        _("version"),
+        default=0,
+        editable=False,
+        help_text=_(
+            "Goes up by one every time the text changes. Orders record the version of the "
+            "terms and privacy policy the customer accepted."
+        ),
+    )
+    text_updated_at = models.DateTimeField(_("text last changed"), null=True, editable=False)
     updated_at = models.DateTimeField(_("updated"), auto_now=True)
 
     class Meta:
@@ -85,8 +106,15 @@ class Page(models.Model):
         return self.title
 
     def get_absolute_url(self) -> str:
-        return reverse(f"pages:{self.key}")
+        return reverse(self.URL_NAMES[self.key])
+
+    def text_for(self, language: str | None = None) -> str:
+        """The body in one language, without falling back to the other one: a legal text
+        is never shown in a language it wasn't written in."""
+        language = (language or get_language() or "ka")[:2]
+        return (getattr(self, f"body_{language}", None) or "").strip()
 
     @property
     def is_placeholder(self) -> bool:
-        return not (self.body or "").strip()
+        """No text yet in the active language (an editor's empty paragraph counts as none)."""
+        return not strip_tags(self.text_for()).replace("&nbsp;", "").strip()

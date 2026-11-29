@@ -297,8 +297,8 @@ class OrderAdmin(BaseModelAdmin):
         given = [
             label
             for flag, label in (
-                (obj.consent_terms, _("terms")),
-                (obj.consent_privacy, _("privacy")),
+                (obj.consent_terms, _version(_("terms"), obj.terms_version)),
+                (obj.consent_privacy, _version(_("privacy"), obj.privacy_version)),
                 (obj.consent_marketing, _("news by email")),
             )
             if flag
@@ -425,3 +425,10 @@ class OrderAdmin(BaseModelAdmin):
             "admin/orders/order/slip.html",
             {"order": order, "items": order.items.all()},
         )
+
+
+def _version(label, version: int) -> str:
+    """ "terms (v3)"; "terms (no text yet)" while the page was still a placeholder."""
+    if version:
+        return _("%(label)s (v%(version)s)") % {"label": label, "version": version}
+    return _("%(label)s (no text yet)") % {"label": label}

@@ -74,8 +74,8 @@ class TestFooter:
 
     def test_pages_that_do_not_exist_yet_are_plain_text(self, page):
         footer = section(page, "<footer", "</footer>")
-        for label in ("FAQ", "Cookies"):  # Terms and Privacy exist (placeholders)
-            assert f'<span class="nav-link text-taupe-text">{label}</span>' in footer
+        # The legal pages exist (placeholders); the FAQ has no questions yet.
+        assert '<span class="nav-link text-taupe-text">FAQ</span>' in footer
         assert 'href="#"' not in footer
 
     def test_payment_badges(self, page):

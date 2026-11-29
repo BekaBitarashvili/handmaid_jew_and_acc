@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.utils import translation
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 from modeltranslation.admin import TabbedTranslationAdmin
@@ -7,6 +8,7 @@ from unfold.decorators import display
 from apps.core.admin_base import BaseModelAdmin
 
 from .models import HeroSlide, Page
+from .services import save_page
 
 
 @admin.register(HeroSlide)
@@ -34,11 +36,16 @@ class HeroSlideAdmin(BaseModelAdmin, TabbedTranslationAdmin):
 
 @admin.register(Page)
 class PageAdmin(BaseModelAdmin, TabbedTranslationAdmin):
-    """Terms and Privacy exist from the start (checkout links to them); the owner pastes the
-    lawyer-approved text. They can't be added or deleted here."""
+    """The legal pages exist from the start (footer and checkout link to them); the owner
+    pastes the lawyer-approved text. They can't be added or deleted here. A text change is
+    a new version (orders record the accepted terms / privacy version)."""
 
-    list_display = ("title", "key", "has_text", "updated_at")
-    fields = ("title", "body")
+    list_display = ("title", "has_text_ka", "has_text_en", "version", "text_updated_at")
+    fields = ("title", "body", "version", "text_updated_at")
+    readonly_fields = ("version", "text_updated_at")
+
+    def save_model(self, request, obj, form, change):
+        save_page(obj, form.changed_data)
 
     def has_add_permission(self, request):
         return False
@@ -46,6 +53,12 @@ class PageAdmin(BaseModelAdmin, TabbedTranslationAdmin):
     def has_delete_permission(self, request, obj=None):
         return False
 
-    @display(description=_("text"), boolean=True)
-    def has_text(self, obj: Page):
-        return not obj.is_placeholder
+    @display(description=_("Georgian text"), boolean=True)
+    def has_text_ka(self, obj: Page):
+        with translation.override("ka"):
+            return not obj.is_placeholder
+
+    @display(description=_("English text"), boolean=True)
+    def has_text_en(self, obj: Page):
+        with translation.override("en"):
+            return not obj.is_placeholder

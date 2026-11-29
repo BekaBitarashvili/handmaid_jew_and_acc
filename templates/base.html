@@ -1,4 +1,4 @@
-{% load static i18n seo %}{% get_current_language as LANGUAGE_CODE %}<!doctype html>
+{% load static i18n seo consent %}{% get_current_language as LANGUAGE_CODE %}<!doctype html>
 <html lang="{{ LANGUAGE_CODE }}">
 <head>
   <meta charset="utf-8">
@@ -22,6 +22,7 @@
   <script src="{% static 'vendor/htmx-2.0.11.min.js' %}" defer></script>
   <script src="{% static 'js/site.js' %}" defer></script>
   <script src="{% static 'vendor/alpine-3.17.5.min.js' %}" defer></script>
+  {% consent_allows "analytics" %}{% include "components/analytics.html" %}{% endconsent_allows %}
   {% block head %}{% endblock %}
 </head>
 <body class="flex min-h-dvh flex-col" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
@@ -40,6 +41,8 @@
   </main>
 
   {% include "components/footer.html" %}
+  {# Cookie bar: sticks to the bottom while due; "Cookie settings" (footer) loads it here. #}
+  <div id="cookie-slot" class="cookie-slot">{% if cookie_banner_due %}{% include "components/cookie_banner.html" %}{% endif %}</div>
   {% include "components/cart_drawer.html" %}
   {% block scripts %}{% endblock %}
 </body>

@@ -723,6 +723,33 @@
     }
   }
 
+  /* Cookie bar (SPEC §11): slim, non-modal, sticks to the bottom while it is there. */
+  .cookie-slot {
+    position: sticky;
+    bottom: 0;
+    z-index: 30;
+  }
+  .cookie-bar {
+    border-top: 1px solid var(--color-sand);
+    background: var(--color-linen);
+    box-shadow: 0 -8px 24px -18px rgb(42 26 15 / 0.35);
+    outline: none;
+  }
+  .cookie-settings-page .cookie-bar {
+    margin-inline: auto;
+    max-width: 42rem;
+    border: 1px solid var(--color-sand);
+    box-shadow: none;
+    margin-bottom: 6rem;
+  }
+  .cookie-bar-close {
+    display: inline-grid;
+    place-items: center;
+    min-width: 2.75rem;
+    font-size: 1.5rem;
+    color: var(--color-cocoa);
+  }
+
   /* Honeypot of the contact form: off-screen for people, still filled by bots. */
   .hp-field {
     position: absolute;

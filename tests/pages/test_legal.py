@@ -76,6 +76,7 @@ class TestCookieList:
         listed = {cookie.name for cookie in site_cookies()}
         client.get("/en/")
         client.post("/i18n/setlang/", {"language": "ka", "next": "/ka/"})
+        client.post("/en/cookies/consent/", {"choice": "reject"})
         set_names = set(client.cookies.keys())
         assert set_names <= listed, set_names - listed
 

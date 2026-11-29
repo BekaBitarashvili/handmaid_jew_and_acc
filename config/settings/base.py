@@ -80,6 +80,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "apps.core.context_processors.site_settings",
+                "apps.core.context_processors.cookie_consent",
                 "apps.cart.context_processors.cart",
                 "apps.wishlist.context_processors.wishlist",
             ],
@@ -172,6 +173,11 @@ PAYMENT_PROVIDERS = {"bog": "fake", "tbc": "fake"}
 PAYMENTS_ALLOW_FAKE = False
 CHECKOUT_RATE_LIMIT = 10  # orders per IP per 10 minutes (SPEC §12)
 CONTACT_RATE_LIMIT = 5  # contact messages per IP per hour
+
+# --- Cookie consent (SPEC §11) ----------------------------------------------
+# Off until analytics exists: then the cookie bar asks (Accept / Reject). The footer's
+# "Cookie settings" works either way (apps/core/consent.py).
+ANALYTICS_ENABLED = env.bool("ANALYTICS_ENABLED", default=False)
 
 # --- Client IP and rate limits (SPEC §12) -----------------------------------
 # How many proxies of ours (Caddy) sit in front of Django and add themselves to

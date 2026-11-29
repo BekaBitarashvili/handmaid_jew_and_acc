@@ -3,9 +3,13 @@ from django.db import connection
 from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.templatetags.static import static
+from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_GET, require_POST
 
+from . import consent
 from .design_tokens import (
     DECORATIVE,
     SURFACES,
@@ -14,6 +18,8 @@ from .design_tokens import (
     contrast,
     georgian_size_adjust,
 )
+from .ratelimit import limited, too_many
+from .seo import simple_seo
 
 GEORGIAN_SAMPLE = "ხელნაკეთი სამკაულები ბუნებრივი ქვებით"
 LATIN_SAMPLE = "Handmade jewelry with natural stones"
@@ -89,3 +95,42 @@ def styleguide(request: HttpRequest) -> HttpResponse:
         ),
     }
     return render(request, "core/styleguide.html", context)
+
+
+CONSENT_WINDOW = 10 * 60
+CONSENT_LIMIT = 30
+
+
+def _back(request: HttpRequest) -> str:
+    target = request.POST.get("next") or request.GET.get("next") or ""
+    if url_has_allowed_host_and_scheme(
+        target, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        return target
+    return reverse("pages:home")
+
+
+@require_POST
+def cookie_consent(request: HttpRequest) -> HttpResponse:
+    """Accept / Reject from the cookie bar. HTMX removes the bar; without JS, back to the
+    page the visitor was on."""
+    if limited(request, "consent", CONSENT_LIMIT, CONSENT_WINDOW):
+        return too_many(request)
+    choice = request.POST.get("choice")
+    if choice not in ("accept", "reject"):
+        return HttpResponse(status=400)
+    response = HttpResponse("") if request.htmx else redirect(_back(request))
+    consent.remember(request, response, analytics=choice == "accept")
+    return response
+
+
+@require_GET
+def cookie_settings(request: HttpRequest) -> HttpResponse:
+    """The footer's "Cookie settings": the bar again, with the current choice. HTMX puts it
+    into the page; without JS it is a small page of its own."""
+    context = {"reopened": True, "next": _back(request)}
+    if request.htmx:
+        return render(request, "components/cookie_banner.html", context)
+    context["cookie_banner_due"] = False  # the page shows it already
+    context["seo"] = simple_seo(request, "core:cookie_settings", _("Cookie settings"), noindex=True)
+    return render(request, "core/cookie_settings.html", context)

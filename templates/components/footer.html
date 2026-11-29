@@ -30,6 +30,8 @@ marks come with the merchant agreements and must not be redrawn.
         {% translate "Terms" as label %}{% include "components/_footer_link.html" with url=terms_url %}
         {% translate "Privacy" as label %}{% include "components/_footer_link.html" with url=privacy_url %}
         {% translate "Cookies" as label %}{% include "components/_footer_link.html" with url=cookies_url %}
+        <li><a class="nav-link" href="{% url 'core:cookie_settings' %}?next={{ request.get_full_path|urlencode }}"
+               hx-get="{% url 'core:cookie_settings' %}" hx-target="#cookie-slot" hx-swap="innerHTML">{% translate "Cookie settings" %}</a></li>
       </ul>
       <ul class="flex flex-wrap justify-center gap-2" aria-label="{% translate 'Payment methods' %}">
         <li class="payment-badge">BOG</li>

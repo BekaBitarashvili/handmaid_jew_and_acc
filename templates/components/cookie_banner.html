@@ -1,0 +1,28 @@
+{% load i18n navigation %}{% comment %}
+Cookie bar (SPEC §11): a slim, non-modal bar at the bottom: no focus trap, nothing blocked.
+Accept and Reject look exactly alike. Shown on its own only while analytics is switched on
+and the visitor hasn't chosen; "Cookie settings" in the footer brings it back (reopened).
+Both buttons are plain form posts, so it works without JS; HTMX just removes the bar.
+Context: reopened, next (where to return without JS), consent.
+{% endcomment %}{% url_if_exists "pages:cookies" as policy_url %}
+<section id="cookie-banner" class="cookie-bar" aria-labelledby="cookie-bar-title" tabindex="-1"
+         x-data="{ open: true }" x-show="open"{% if reopened %} x-init="$el.focus()"{% endif %}>
+  <div class="container-site flex flex-col gap-4 py-4 md:flex-row md:items-center md:justify-between md:gap-8">
+    <div class="text-small text-cocoa">
+      <h2 id="cookie-bar-title" class="font-medium text-espresso">{% translate "Cookies" %}</h2>
+      <p id="cookie-bar-text" class="mt-1">
+        {% if analytics_enabled %}{% translate "The shop uses only the cookies it needs to work. With your permission it would also use analytics cookies to learn how the site is used." %}{% else %}{% translate "The shop uses only the cookies it needs to work. There are no analytics cookies yet; your choice will apply if they are ever added." %}{% endif %}
+        {% if policy_url %}<a class="link" href="{{ policy_url }}">{% translate "Cookie policy" %}</a>{% endif %}
+      </p>
+      {% if reopened %}<p class="mt-1 text-taupe-text">{% if not consent.decided %}{% translate "You haven't chosen yet." %}{% elif consent.analytics %}{% translate "Your choice: analytics allowed." %}{% else %}{% translate "Your choice: essential cookies only." %}{% endif %}</p>{% endif %}
+    </div>
+    <form method="post" action="{% url 'core:cookie_consent' %}" class="flex shrink-0 gap-3"
+          hx-post="{% url 'core:cookie_consent' %}" hx-target="#cookie-banner" hx-swap="outerHTML">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next|default:request.get_full_path }}">
+      <button type="submit" name="choice" value="reject" class="btn btn-outline flex-1 md:flex-none" aria-describedby="cookie-bar-text">{% translate "Reject" %}</button>
+      <button type="submit" name="choice" value="accept" class="btn btn-outline flex-1 md:flex-none" aria-describedby="cookie-bar-text">{% translate "Accept" %}</button>
+      {% if reopened %}<button type="button" class="cookie-bar-close" @click="open = false" aria-label="{% translate 'Close' %}">&times;</button>{% endif %}
+    </form>
+  </div>
+</section>

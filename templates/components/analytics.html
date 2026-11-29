@@ -1,0 +1,8 @@
+{% comment %}
+Analytics hook (SPEC §11). Rendered only when ANALYTICS_ENABLED is on AND the visitor pressed
+"Accept" in the cookie bar (base.html wraps it in {% consent_allows "analytics" %}).
+Nothing is loaded yet. When analytics is chosen: add its script here (self-hosted or from its
+domain), allow that domain in the Content-Security-Policy (config/settings/base.py), list its
+cookies in apps/core/cookies.py with category ANALYTICS, and raise CONSENT_VERSION in
+apps/core/consent.py so everyone is asked again.
+{% endcomment %}

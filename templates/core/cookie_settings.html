@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block content %}
+<div class="container-site py-16 md:py-24">
+  <div class="mx-auto max-w-2xl">
+    <h1 class="display">{% translate "Cookie settings" %}</h1>
+  </div>
+</div>
+<div class="cookie-settings-page">{% include "components/cookie_banner.html" %}</div>
+{% endblock %}

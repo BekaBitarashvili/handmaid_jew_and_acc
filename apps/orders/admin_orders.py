@@ -21,6 +21,8 @@ from .models import Order, OrderItem, OrderStatusHistory
 from .services import (
     InvalidTransition,
     allowed_next,
+    anonymize_order,
+    can_anonymize,
     change_status,
     mark_refunded,
     resolve_attention,
@@ -215,6 +217,40 @@ class OrderAdmin(BaseModelAdmin):
     def has_delete_permission(self, request, obj=None):
         return False  # kept for the books; cancel instead
 
+    actions = ("anonymize_selected",)
+
+    @admin.action(description=_("Remove personal data (on the customer's request)"))
+    def anonymize_selected(self, request, queryset):
+        """Bulk: find a customer's orders by searching their email, select, confirm."""
+        orders = list(queryset)
+        open_orders = [order for order in orders if not can_anonymize(order)]
+        if request.POST.get("confirmed") == "yes":
+            done = 0
+            for order in orders:
+                if can_anonymize(order):
+                    anonymize_order(order, by=request.user)
+                    done += 1
+            messages.success(
+                request, _("Personal data removed from %(count)s orders.") % {"count": done}
+            )
+            if open_orders:
+                messages.warning(request, _skipped(open_orders))
+            return None
+        return render(
+            request,
+            "admin/orders/order/anonymize.html",
+            {
+                **self.admin_site.each_context(request),
+                "opts": self.model._meta,
+                "title": _("Remove personal data"),
+                "orders": [order for order in orders if can_anonymize(order)],
+                "skipped": open_orders,
+                "bulk": True,
+                "selected": [order.pk for order in orders],
+                "action": "anonymize_selected",
+            },
+        )
+
     # --- list ------------------------------------------------------------------------
 
     @display(description=_("order"), ordering="created_at")
@@ -241,6 +277,8 @@ class OrderAdmin(BaseModelAdmin):
 
     @display(description=_("customer"))
     def customer(self, obj: Order):
+        if obj.anonymized_at:
+            return format_html("<small>{}</small>", _("Personal data removed"))
         return format_html("{}<br><small>{}</small>", obj.customer_name, format_phone(obj.phone))
 
     @display(description=_("total"), ordering="total")
@@ -318,6 +356,7 @@ class OrderAdmin(BaseModelAdmin):
                     "can_refund": order.status == S.CANCELLED
                     and order.payment_status == Order.PaymentStatus.PAID,
                     "order_phone": format_phone(order.phone),
+                    "can_anonymize": can_anonymize(order),
                     "recipient_phone": format_phone(order.recipient_phone),
                 }
             )
@@ -336,6 +375,11 @@ class OrderAdmin(BaseModelAdmin):
             path("<int:object_id>/refund/", view(self.refund_view), name="orders_order_refund"),
             path("<int:object_id>/resolve/", view(self.resolve_view), name="orders_order_resolve"),
             path("<int:object_id>/slip/", view(self.slip_view), name="orders_order_slip"),
+            path(
+                "<int:object_id>/anonymize/",
+                view(self.anonymize_view),
+                name="orders_order_anonymize",
+            ),
             *super().get_urls(),
         ]
 
@@ -408,6 +452,31 @@ class OrderAdmin(BaseModelAdmin):
         title = _("Mark order %(number)s as refunded") % {"number": order.number}
         return self._confirm(request, order, form, title, _("Mark refunded"))
 
+    def anonymize_view(self, request, object_id):
+        order = self._order(request, object_id)
+        if not can_anonymize(order):
+            messages.error(request, _skipped([order]))
+            return self._back(order)
+        if request.method == "POST" and request.POST.get("confirmed") == "yes":
+            anonymize_order(order, by=request.user)
+            messages.success(
+                request,
+                _("Personal data removed from order %(number)s.") % {"number": order.number},
+            )
+            return self._back(order)
+        return render(
+            request,
+            "admin/orders/order/anonymize.html",
+            {
+                **self.admin_site.each_context(request),
+                "opts": self.model._meta,
+                "original": order,
+                "title": _("Remove personal data — order %(number)s") % {"number": order.number},
+                "orders": [order],
+                "back_url": reverse("admin:orders_order_change", args=[order.pk]),
+            },
+        )
+
     def resolve_view(self, request, object_id):
         order = self._order(request, object_id)
         form = NoteForm(request.POST if request.method == "POST" else None)
@@ -432,3 +501,11 @@ def _version(label, version: int) -> str:
     if version:
         return _("%(label)s (v%(version)s)") % {"label": label, "version": version}
     return _("%(label)s (no text yet)") % {"label": label}
+
+
+def _skipped(orders) -> str:
+    numbers = ", ".join(order.number for order in orders)
+    return _(
+        "Not changed: %(numbers)s. Only delivered or cancelled orders can be anonymized "
+        "(and each only once)."
+    ) % {"numbers": numbers}

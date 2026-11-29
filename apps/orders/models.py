@@ -154,6 +154,7 @@ class Order(models.Model):
     )
     needs_attention = models.BooleanField(_("needs attention"), default=False)
     attention_reason = models.TextField(_("what needs attention"), blank=True)
+    anonymized_at = models.DateTimeField(_("personal data removed"), null=True, blank=True)
     created_at = models.DateTimeField(_("placed"), auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

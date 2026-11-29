@@ -1,0 +1,36 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+{% comment %}
+Confirmation before removing a customer's personal data (SPEC §11). One order (from its
+page) or several (the list action: search the customer's email, select, run the action).
+{% endcomment %}
+{% block breadcrumbs %}{% endblock %}
+{% block content %}
+<div class="order-confirm">
+  <h1 class="order-confirm-title">{{ title }}</h1>
+  <div class="order-alert" role="alert">
+    <strong>{% translate "This can't be undone." %}</strong>
+    <p>{% translate "Removed: name, email, phone, street address, gift recipient, gift note, delivery notes, all notes, IP address and browser, personal values in the bank data, and the text of contact messages about these orders. The old order-page link stops working." %}</p>
+    <p>{% translate "Kept: order number, dates, pieces, prices and totals, payment status, delivery method and city, consents." %}</p>
+    <p>{% translate "Emails already sent and the bank's own records can't be changed from here." %}</p>
+  </div>
+  {% if orders %}
+    <p class="order-meta">{% translate "Orders" %}: {% for order in orders %}<strong>{{ order.number }}</strong> ({{ order.customer_name }}, {{ order.get_status_display }}){% if not forloop.last %}, {% endif %}{% endfor %}</p>
+  {% endif %}
+  {% if skipped %}
+    <p class="order-meta">{% translate "Left as they are (still open, or already anonymized)" %}: {% for order in skipped %}{{ order.number }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+  {% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="confirmed" value="yes">
+    {% if bulk %}
+      <input type="hidden" name="action" value="{{ action }}">
+      {% for pk in selected %}<input type="hidden" name="_selected_action" value="{{ pk }}">{% endfor %}
+    {% endif %}
+    <div class="order-actions">
+      {% if orders %}<button type="submit" class="order-btn order-btn--danger">{% translate "Remove personal data" %}</button>{% endif %}
+      <a class="order-btn" href="{% if back_url %}{{ back_url }}{% else %}{% url 'admin:orders_order_changelist' %}{% endif %}">{% translate "Back" %}</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -32,3 +32,17 @@ def mark_handled(message: ContactMessage) -> None:
     if message.handled_at is None:
         message.handled_at = timezone.now()
         message.save(update_fields=["handled_at"])
+
+
+def anonymize_message(message: ContactMessage) -> None:
+    """Remove the sender's details and the text (on request, SPEC §11)."""
+    from django.utils import timezone
+
+    if message.anonymized_at is not None:
+        return
+    message.name = "—"
+    message.email = f"anonymized-{message.pk}@example.invalid"
+    message.phone = ""
+    message.message = ""
+    message.anonymized_at = timezone.now()
+    message.save(update_fields=["name", "email", "phone", "message", "anonymized_at"])

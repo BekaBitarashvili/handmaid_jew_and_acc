@@ -81,3 +81,4 @@ trix-editor {
 .twofa-backup li { padding: 8px; border: 1px dashed #c9b8a8; text-align: center; }
 .twofa-backup code { font-size: 16px; letter-spacing: 1px; color: #2a1a0f; }
 @media print { .twofa-backup li { border-color: #000; } }
+.order-alert--quiet { border-left-color: #6f5b4c; background: #f7f1ea; }

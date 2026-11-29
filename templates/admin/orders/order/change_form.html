@@ -16,6 +16,13 @@ banner, the number and statuses, big buttons for the next steps, tap-to-call / t
     </div>
   {% endif %}
 
+  {% if original.anonymized_at %}
+    <div class="order-alert order-alert--quiet" role="note">
+      <strong>{% translate "Personal data removed" %}</strong>
+      <p>{% blocktranslate with date=original.anonymized_at|date:"d.m.Y" %}On the customer's request, {{ date }}.{% endblocktranslate %}</p>
+    </div>
+  {% endif %}
+
   <div class="order-head">
     <div>
       <p class="order-number">{{ original.number }}</p>
@@ -32,6 +39,7 @@ banner, the number and statuses, big buttons for the next steps, tap-to-call / t
       {% endfor %}
       {% if can_refund %}<a class="order-btn" href="{% url 'admin:orders_order_refund' original.pk %}">{% translate "Mark refunded" %}</a>{% endif %}
       <a class="order-btn" href="{% url 'admin:orders_order_slip' original.pk %}" target="_blank" rel="noopener">{% translate "Packing slip" %}</a>
+      {% if can_anonymize %}<a class="order-btn" href="{% url 'admin:orders_order_anonymize' original.pk %}">{% translate "Remove personal data" %}</a>{% endif %}
     </div>
   </div>
 

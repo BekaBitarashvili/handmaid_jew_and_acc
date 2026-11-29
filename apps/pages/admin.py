@@ -15,7 +15,7 @@ from unfold.decorators import display
 from apps.core.admin_base import BaseModelAdmin
 from apps.core.phones import format_phone
 
-from .contact import mark_handled
+from .contact import anonymize_message, mark_handled
 from .models import ContactMessage, FAQGroup, FAQItem, HeroSlide, Page
 from .services import save_page
 
@@ -144,7 +144,7 @@ class ContactMessageAdmin(BaseModelAdmin):
     list_display = ("sender", "snippet", "received", "state")
     list_filter = (InboxFilter,)
     search_fields = ("name", "email", "phone", "order_number", "message")
-    actions = ("mark_as_handled",)
+    actions = ("mark_as_handled", "anonymize")
     readonly_fields = ("received", "reply", "call", "order_link", "message_text", "language")
     fieldsets = (
         (None, {"fields": ("message_text", "received", "language")}),
@@ -165,6 +165,12 @@ class ContactMessageAdmin(BaseModelAdmin):
     def mark_as_handled(self, request, queryset):
         for message in queryset.filter(handled_at__isnull=True):
             mark_handled(message)
+
+    @admin.action(description=_("Remove personal data (on the sender's request)"))
+    def anonymize(self, request, queryset):
+        for message in queryset:
+            anonymize_message(message)
+        self.message_user(request, _("Personal data removed."))
 
     @display(description=_("from"))
     def sender(self, obj: ContactMessage):

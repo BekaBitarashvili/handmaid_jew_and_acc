@@ -12,6 +12,7 @@ from .checkout import (
     quote,
 )
 from .lifecycle import confirm_payment, fail_payment
+from .privacy import CannotAnonymize, anonymize_order, can_anonymize
 from .status import (
     InvalidTransition,
     allowed_next,
@@ -22,6 +23,7 @@ from .status import (
 
 __all__ = [
     "RESERVATION_MINUTES",
+    "CannotAnonymize",
     "CartChanged",
     "CheckoutData",
     "CheckoutError",
@@ -30,6 +32,8 @@ __all__ = [
     "PieceTaken",
     "PricesChanged",
     "allowed_next",
+    "anonymize_order",
+    "can_anonymize",
     "change_status",
     "confirm_payment",
     "fail_payment",

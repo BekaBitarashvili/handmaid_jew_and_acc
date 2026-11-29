@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Please wait a moment" %} | {{ site_settings.brand_name }}{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="container-site py-16 md:py-24">
+  <div class="mx-auto max-w-xl text-center">
+    {% include "components/star.html" with size=18 class="mx-auto text-clay" %}
+    <h1 class="display mt-6">{% translate "Please wait a moment" %}</h1>
+    <p class="mt-6 text-cocoa">{{ message }}</p>
+    <a href="{% url 'pages:home' %}" class="btn btn-outline mt-10">{% translate "Back to the shop" %}</a>
+  </div>
+</div>
+{% endblock %}

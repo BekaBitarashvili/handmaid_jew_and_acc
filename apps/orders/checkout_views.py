@@ -5,7 +5,6 @@ import uuid
 
 from django.conf import settings
 from django.contrib import messages
-from django.core.cache import cache
 from django.db import IntegrityError
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
@@ -15,6 +14,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 
 from apps.cart.services import delivery_price, get_cart
 from apps.core.models import SiteSettings
+from apps.core.ratelimit import client_ip, limited
 from apps.core.seo import simple_seo
 from apps.payments.providers import fake_enabled
 from apps.payments.services import expire_overdue, start_payment, sync_status
@@ -26,19 +26,6 @@ from .views import CHECKOUT_ORDER_KEY
 
 TOKEN_KEY = "checkout_token"
 RATE_WINDOW = 10 * 60  # settings.CHECKOUT_RATE_LIMIT orders per IP per 10 minutes
-
-
-def _client_ip(request: HttpRequest) -> str | None:
-    return request.META.get("REMOTE_ADDR") or None
-
-
-def _rate_limited(request: HttpRequest) -> bool:
-    key = f"checkout-rate:{_client_ip(request)}"
-    cache.add(key, 0, RATE_WINDOW)
-    try:
-        return cache.incr(key) > settings.CHECKOUT_RATE_LIMIT
-    except ValueError:  # the key expired in between (or a dummy cache): don't block
-        return False
 
 
 def _token(request: HttpRequest) -> str:
@@ -137,7 +124,7 @@ def checkout(request: HttpRequest) -> HttpResponse:
     existing = Order.objects.filter(checkout_token=data.checkout_token).first()
     if existing:
         return redirect(existing.get_absolute_url())
-    if _rate_limited(request):
+    if limited(request, "checkout", settings.CHECKOUT_RATE_LIMIT, RATE_WINDOW):
         return _render(
             request, form, notices=[_("Too many attempts. Please wait a few minutes.")], status=429
         )
@@ -150,7 +137,7 @@ def checkout(request: HttpRequest) -> HttpResponse:
             session_cart,
             data,
             language=get_language() or "ka",
-            ip_address=_client_ip(request),
+            ip_address=client_ip(request),
             user_agent=request.META.get("HTTP_USER_AGENT", ""),
         )
     except EmptyCart:

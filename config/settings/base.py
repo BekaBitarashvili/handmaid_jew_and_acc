@@ -172,6 +172,12 @@ PAYMENT_PROVIDERS = {"bog": "fake", "tbc": "fake"}
 PAYMENTS_ALLOW_FAKE = False
 CHECKOUT_RATE_LIMIT = 10  # orders per IP per 10 minutes (SPEC §12)
 
+# --- Client IP and rate limits (SPEC §12) -----------------------------------
+# How many proxies of ours (Caddy) sit in front of Django and add themselves to
+# X-Forwarded-For. 0 = use REMOTE_ADDR (dev). Production: 1. Rate limits, the admin
+# lockout and the IP stored with orders all depend on it (apps/core/ratelimit.py).
+TRUSTED_PROXY_COUNT = env.int("TRUSTED_PROXY_COUNT", default=0)
+
 # --- Background jobs (huey) -------------------------------------------------
 
 REDIS_URL = env("REDIS_URL", default="redis://127.0.0.1:6379/0")

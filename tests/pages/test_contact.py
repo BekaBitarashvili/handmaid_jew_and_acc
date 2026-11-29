@@ -8,6 +8,7 @@ from django.core.cache import cache
 from apps.core.models import SiteSettings
 from apps.pages.forms import STAMP_SALT
 from apps.pages.models import ContactMessage
+from tests.conftest import verified_login
 
 pytestmark = pytest.mark.django_db
 HTMX = {"HTTP_HX_REQUEST": "true"}
@@ -170,7 +171,7 @@ class TestSpam:
 class TestAdmin:
     @pytest.fixture
     def admin_client(self, client):
-        client.force_login(User.objects.create_superuser("boss", "b@example.com", "pw"))
+        verified_login(client, User.objects.create_superuser("boss", "b@example.com", "pw"))
         return client
 
     def test_inbox_opens_on_waiting_messages(self, admin_client):

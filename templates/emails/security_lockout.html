@@ -1,0 +1,10 @@
+{% extends "emails/base.html" %}
+{% load i18n %}
+{% block heading %}{% translate "Admin sign-in locked" %}{% endblock %}
+{% block body %}
+<p style="margin:0 0 12px;">{% translate "Too many wrong passwords or codes: signing in was paused for an hour." %}</p>
+<p style="margin:0 0 4px;">{% translate "Username tried" %}: <strong>{{ username }}</strong></p>
+<p style="margin:0 0 4px;">{% translate "IP address" %}: {{ ip }}</p>
+<p style="margin:0 0 12px;">{% translate "Time" %}: {{ when }}</p>
+<p style="margin:0 0 12px;color:#6e5c48;">{% translate "If this wasn't one of the staff, nothing else is needed: the lockout stopped it. If it keeps happening, tell whoever runs the server." %}</p>
+{% endblock %}

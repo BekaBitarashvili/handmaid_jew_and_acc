@@ -42,6 +42,32 @@ uv run python scripts/i18n.py compile            # compile translations
 docker compose --profile app up --build          # production-like run (gunicorn + worker) on :8000
 ```
 
+## Staff accounts and two-step sign-in
+
+**Each person gets their own account** (Admin → Users → Add). Never share one login: the
+order history, the lockout and the security emails are per account, and removing someone
+is then just switching their account off ("Active" unticked).
+
+**Two-step sign-in is required for every staff account, superusers included — no
+exceptions.** The login asks for the username, the password and the 6-digit code from an
+authenticator app (Google Authenticator, Microsoft Authenticator, Aegis, 2FAS, …).
+
+- **First sign-in:** leave the code empty. The admin opens on a setup page (in Georgian):
+  install the app, scan the QR code (or type the key), enter the code it shows. Then **ten
+  backup codes** appear once: print them or keep them in a password manager, not on the
+  same phone. Each backup code works once, instead of the app's code.
+- **Lost phone, no backup codes left:** someone with server access runs
+  `uv run python manage.py reset_2fa <username>` (in Docker:
+  `docker compose exec web python manage.py reset_2fa <username>`). The next sign-in
+  leads to the setup page again. The owner is emailed about every reset and every new
+  authenticator.
+- **Lockout:** 5 wrong passwords or codes for the same username from the same connection
+  lock that pair for 1 hour; the owner notification email gets a message each time
+  (username tried, IP, time). Admin → Sign-in attempts shows current lockouts; deleting
+  the row (or `manage.py axes_reset_username <username>`) lifts one early.
+- **Session:** the admin signs you out after 60 minutes without activity, and 12 hours
+  after signing in at the latest.
+
 ## Site icon (favicon)
 
 `static/brand/favicon.svg` is the single source (currently a placeholder stone mark).

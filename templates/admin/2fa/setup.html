@@ -1,0 +1,39 @@
+{% extends 'unfold/layouts/unauthenticated.html' %}
+{% load i18n unfold %}
+{% block content %}
+  {% include "unfold/helpers/unauthenticated_title.html" with title=_("Set up two-step sign-in") subtitle=site_title %}
+  <p class="mb-6 text-sm">{% translate "Every staff account signs in with a password and a code from a phone app. This takes two minutes, once." %}</p>
+
+  <ol class="twofa-steps">
+    <li>
+      <p class="font-semibold text-font-important-light dark:text-font-important-dark">{% translate "Install an authenticator app" %}</p>
+      <p class="text-sm">{% translate "For example Google Authenticator, Microsoft Authenticator, Aegis (Android) or 2FAS — free in the App Store or Google Play." %}</p>
+    </li>
+    <li>
+      <p class="font-semibold text-font-important-light dark:text-font-important-dark">{% translate "Scan this code with the app" %}</p>
+      <p class="text-sm">{% translate "In the app: “+” or “Add account”, then “Scan a QR code”." %}</p>
+      <div class="twofa-qr" role="img" aria-label="{% translate 'QR code for the authenticator app' %}">{{ qr }}</div>
+      <details class="text-sm">
+        <summary class="cursor-pointer">{% translate "Can't scan? Type the key instead" %}</summary>
+        <p class="mt-2">{% translate "Choose “Enter a setup key”, account type “Time based”, and type:" %}</p>
+        <p class="twofa-secret">{{ secret }}</p>
+      </details>
+    </li>
+    <li>
+      <p class="font-semibold text-font-important-light dark:text-font-important-dark">{% translate "Enter the 6-digit code the app shows" %}</p>
+      <form method="post" class="mt-3">
+        {% csrf_token %}
+        {% if error %}{% include "unfold/helpers/messages/error.html" with error=error %}{% endif %}
+        <label for="id_otp_token" class="block mb-2 text-sm font-semibold">{% translate "Code" %}</label>
+        <input id="id_otp_token" name="otp_token" autocomplete="one-time-code" inputmode="numeric" maxlength="8" required autofocus
+               class="twofa-code border border-base-200 rounded-default w-full px-3 py-2 dark:bg-base-900 dark:border-base-700">
+        <div class="mt-4">
+          {% component "unfold/components/button.html" with submit=1 variant="primary" class="w-full" %}{% translate "Confirm and continue" %}{% endcomponent %}
+        </div>
+      </form>
+    </li>
+  </ol>
+  <form method="post" action="{% url 'admin:logout' %}" class="mt-6 text-center text-sm">
+    {% csrf_token %}<button type="submit" class="underline">{% translate "Sign out" %}</button>
+  </form>
+{% endblock %}

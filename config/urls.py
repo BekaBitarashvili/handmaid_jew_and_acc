@@ -4,8 +4,15 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
+from apps.core import admin_2fa
 from apps.core.views import apple_touch_icon, favicon_ico, healthz
 from apps.payments.urls import api_urlpatterns as payment_api_urls
+
+# Two-step sign-in setup for staff (apps/core/admin_2fa.py), next to the admin.
+admin_2fa_urls = [
+    path("setup/", admin_2fa.setup, name="setup"),
+    path("backup-codes/", admin_2fa.backup_codes, name="backup_codes"),
+]
 
 # Language-neutral URLs.
 urlpatterns = [
@@ -14,6 +21,7 @@ urlpatterns = [
     path("apple-touch-icon.png", apple_touch_icon),
     path("i18n/", include("django.conf.urls.i18n")),  # POST /i18n/setlang/
     path("", include((payment_api_urls, "payments_api"))),
+    path(f"{settings.ADMIN_URL}2fa/", include((admin_2fa_urls, "admin_2fa"))),
     path(settings.ADMIN_URL, admin.site.urls),
 ]
 

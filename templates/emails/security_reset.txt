@@ -1,0 +1,4 @@
+{% load i18n %}{% autoescape off %}{% translate "Two-step sign-in reset" %}
+
+{% blocktranslate %}The authenticator and backup codes of {{ username }} were removed on the server ({{ when }}). At the next sign-in they set up the app again.{% endblocktranslate %}
+{% endautoescape %}

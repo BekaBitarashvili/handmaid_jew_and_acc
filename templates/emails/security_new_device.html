@@ -1,0 +1,7 @@
+{% extends "emails/base.html" %}
+{% load i18n %}
+{% block heading %}{% translate "Two-step sign-in set up" %}{% endblock %}
+{% block body %}
+<p style="margin:0 0 12px;">{% blocktranslate %}{{ username }} connected an authenticator app to the shop admin ({{ when }}).{% endblocktranslate %}</p>
+<p style="margin:0 0 12px;color:#6e5c48;">{% translate "If nobody on the staff did this, change that account's password and ask whoever runs the server to reset its two-step sign-in." %}</p>
+{% endblock %}

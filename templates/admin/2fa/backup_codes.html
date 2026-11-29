@@ -1,0 +1,16 @@
+{% extends 'unfold/layouts/unauthenticated.html' %}
+{% load i18n unfold %}
+{% block content %}
+  {% include "unfold/helpers/unauthenticated_title.html" with title=_("Your backup codes") subtitle=site_title %}
+  {% translate "Two-step sign-in is on." as done %}{% include "unfold/helpers/messages/success.html" with message=done %}
+  <p class="my-4 text-sm">{% translate "If the phone is lost or replaced, each of these codes signs you in once instead of the app's code. Print them or save them in a password manager — not on the same phone. They are shown only now." %}</p>
+  <ol class="twofa-backup">
+    {% for code in codes %}<li><code>{{ code }}</code></li>{% endfor %}
+  </ol>
+  <p class="my-4 text-sm">{% translate "No codes left and no phone? Someone with server access runs “manage.py reset_2fa” with your username; you then set up the app again." %}</p>
+  <div class="flex flex-col gap-3">
+    <button type="button" onclick="window.print()" class="border border-base-200 font-medium px-3 py-2 rounded-default w-full dark:border-base-700">{% translate "Print the codes" %}</button>
+    {% url 'admin:index' as admin_index %}
+    {% component "unfold/components/button.html" with href=admin_index variant="primary" class="w-full" %}{% translate "I have saved them — continue" %}{% endcomponent %}
+  </div>
+{% endblock %}

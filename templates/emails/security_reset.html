@@ -1,0 +1,6 @@
+{% extends "emails/base.html" %}
+{% load i18n %}
+{% block heading %}{% translate "Two-step sign-in reset" %}{% endblock %}
+{% block body %}
+<p style="margin:0 0 12px;">{% blocktranslate %}The authenticator and backup codes of {{ username }} were removed on the server ({{ when }}). At the next sign-in they set up the app again.{% endblocktranslate %}</p>
+{% endblock %}

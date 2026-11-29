@@ -10,3 +10,10 @@ class CoreConfig(AppConfig):
         from . import checks, georgian  # noqa: F401  (checks register themselves)
 
         georgian.install()
+
+        from django.contrib import admin
+
+        from .admin_security import AdminLoginForm, connect_signals
+
+        admin.site.login_form = AdminLoginForm
+        connect_signals()

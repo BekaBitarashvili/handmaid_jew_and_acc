@@ -1,0 +1,8 @@
+{% extends 'unfold/layouts/unauthenticated.html' %}
+{% load i18n %}
+{% block content %}
+  {% include "unfold/helpers/unauthenticated_title.html" with title=_("Sign-in locked") subtitle=site_title %}
+  {% translate "Too many wrong attempts." as reason %}{% include "unfold/helpers/messages/error.html" with error=reason %}
+  <p class="my-4 text-sm">{% blocktranslate count hours=hours %}For safety, signing in with this username from this connection is paused for {{ hours }} hour. Please try again later.{% plural %}For safety, signing in with this username from this connection is paused for {{ hours }} hours. Please try again later.{% endblocktranslate %}</p>
+  <p class="text-sm">{% translate "If it wasn't you, tell the shop owner: the owner gets an email about every lockout." %}</p>
+{% endblock %}

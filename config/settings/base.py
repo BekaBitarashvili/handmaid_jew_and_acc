@@ -1,5 +1,6 @@
 """Settings shared by every environment. Environment-specific files import from here."""
 
+from datetime import timedelta
 from pathlib import Path
 
 import environ
@@ -39,6 +40,10 @@ INSTALLED_APPS = [
     "huey.contrib.djhuey",
     "easy_thumbnails",
     "csp",
+    "django_otp",
+    "django_otp.plugins.otp_totp",
+    "django_otp.plugins.otp_static",
+    "axes",
     # Local
     "apps.core",
     "apps.catalog",
@@ -60,9 +65,14 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django_otp.middleware.OTPMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
+    # Admin only: session timeout, then two-step sign-in (apps/core/admin_security.py).
+    "apps.core.admin_security.AdminSessionTimeoutMiddleware",
+    "apps.core.admin_security.AdminTwoFactorMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "django_htmx.middleware.HtmxMiddleware",
+    "axes.middleware.AxesMiddleware",  # last (django-axes docs)
 ]
 
 # Render form widgets with TEMPLATES (incl. templates/), so the project can
@@ -103,6 +113,37 @@ DATABASES["default"]["CONN_HEALTH_CHECKS"] = True
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # --- Auth -------------------------------------------------------------------
+
+# django-axes first: it refuses a locked-out username + IP before the password is checked.
+AUTHENTICATION_BACKENDS = [
+    "axes.backends.AxesStandaloneBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
+
+# Admin hardening (SPEC §10, apps/core/admin_security.py).
+# Lockout: 5 failures (wrong password or wrong code) for the same username from the same
+# IP lock that pair for 1 hour; a successful sign-in resets the count.
+AXES_FAILURE_LIMIT = 5
+AXES_COOLOFF_TIME = timedelta(hours=1)
+AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]
+AXES_RESET_ON_SUCCESS = True
+AXES_CLIENT_IP_CALLABLE = "apps.core.ratelimit.client_ip_for_axes"
+AXES_LOCKOUT_CALLABLE = "apps.core.admin_security.lockout_response"
+AXES_HTTP_RESPONSE_CODE = 429
+# Admin session: signed out after 60 minutes without admin activity, and 12 hours after
+# signing in at the latest (the shopping cart in the same session stays).
+ADMIN_IDLE_TIMEOUT = 60 * 60
+ADMIN_MAX_SESSION = 12 * 60 * 60
+
+
+def _totp_issuer(device) -> str:
+    """The name the authenticator app shows next to the code."""
+    from apps.core.models import SiteSettings
+
+    return f"{SiteSettings.load().brand_name} admin"
+
+
+OTP_TOTP_ISSUER = _totp_issuer
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
@@ -425,6 +466,11 @@ UNFOLD = {
                         "title": _("Users"),
                         "icon": "person",
                         "link": _admin_url("admin:auth_user_changelist"),
+                    },
+                    {
+                        "title": _("Sign-in attempts"),
+                        "icon": "shield_lock",
+                        "link": _admin_url("admin:axes_accessattempt_changelist"),
                     },
                 ],
             },

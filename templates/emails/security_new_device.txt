@@ -1,0 +1,6 @@
+{% load i18n %}{% autoescape off %}{% translate "Two-step sign-in set up" %}
+
+{% blocktranslate %}{{ username }} connected an authenticator app to the shop admin ({{ when }}).{% endblocktranslate %}
+
+{% translate "If nobody on the staff did this, change that account's password and ask whoever runs the server to reset its two-step sign-in." %}
+{% endautoescape %}

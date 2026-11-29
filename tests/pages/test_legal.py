@@ -3,6 +3,7 @@ from django.contrib.auth.models import User
 
 from apps.pages.models import Page
 from apps.pages.services import accepted_versions, save_page
+from tests.conftest import verified_login
 
 pytestmark = pytest.mark.django_db
 
@@ -99,7 +100,7 @@ class TestVersions:
 
     def test_admin_save_bumps_the_version(self, client):
         admin = User.objects.create_superuser("boss", "b@example.com", "pw")
-        client.force_login(admin)
+        verified_login(client, admin)
         page = Page.objects.get(key="privacy")
         url = f"/manage/pages/page/{page.pk}/change/"
         data = {"title_ka": page.title_ka, "title_en": page.title_en, "body_ka": "<p>ა</p>"}

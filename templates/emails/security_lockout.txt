@@ -1,0 +1,9 @@
+{% load i18n %}{% autoescape off %}{% translate "Admin sign-in locked" %}
+
+{% translate "Too many wrong passwords or codes: signing in was paused for an hour." %}
+{% translate "Username tried" %}: {{ username }}
+{% translate "IP address" %}: {{ ip }}
+{% translate "Time" %}: {{ when }}
+
+{% translate "If this wasn't one of the staff, nothing else is needed: the lockout stopped it. If it keeps happening, tell whoever runs the server." %}
+{% endautoescape %}

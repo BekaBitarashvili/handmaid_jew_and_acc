@@ -82,3 +82,5 @@ trix-editor {
 .twofa-backup code { font-size: 16px; letter-spacing: 1px; color: #2a1a0f; }
 @media print { .twofa-backup li { border-color: #000; } }
 .order-alert--quiet { border-left-color: #6f5b4c; background: #f7f1ea; }
+/* The 2FA pages are taller than a phone screen: keep them clear of the "Return to site" bar. */
+.twofa-page { padding: 64px 0 32px; }

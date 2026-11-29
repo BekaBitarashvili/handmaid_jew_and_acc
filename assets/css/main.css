@@ -220,6 +220,9 @@
     font-weight: 300;
     color: var(--color-espresso);
     text-wrap: balance; /* even lines instead of one long + one short */
+    /* A single long Georgian word ("კონფიდენციალურობის") is wider than a phone: let it
+       break rather than push the page sideways. */
+    overflow-wrap: break-word;
     /* Georgian sets far wider than Cormorant: at full size a hero line breaks into 4. */
     &:lang(ka) {
       font-size: calc(var(--text-display) * 0.72);

@@ -122,6 +122,20 @@ class TestSignIn:
         assert response.status_code == 200
         assert "_auth_user_id" not in client.session
 
+    def test_direct_visit_to_the_login_page_ends_in_the_admin(self, client, staff, device):
+        html = client.get(LOGIN).content.decode()
+        assert '<input type="hidden" name="next" value="/manage/">' in html
+        response = client.post(
+            LOGIN,
+            {
+                "username": "nino",
+                "password": PASSWORD,
+                "otp_token": code_for(device),
+                "next": "/manage/",
+            },
+        )
+        assert response.url == INDEX
+
     def test_right_code_signs_in_verified(self, client, staff, device):
         assert login(client, otp_token=code_for(device)).status_code == 302
         assert client.get(INDEX).status_code == 200
@@ -147,6 +161,14 @@ class TestSignIn:
     def test_storefront_is_not_affected(self, client, staff):
         client.force_login(staff)
         assert client.get("/en/").status_code == 200
+
+    def test_the_admin_uses_the_styled_code_form(self, client):
+        from apps.core.admin_security import AdminLoginForm
+
+        assert admin.site.login_form is AdminLoginForm
+        html = client.get(LOGIN).content.decode()
+        assert 'name="otp_token"' in html and 'autocomplete="one-time-code"' in html
+        assert "{#" not in html
 
     def test_device_admin_pages_are_gone(self):
         assert not admin.site.is_registered(TOTPDevice)

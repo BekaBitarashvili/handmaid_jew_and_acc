@@ -11,9 +11,6 @@ class CoreConfig(AppConfig):
 
         georgian.install()
 
-        from django.contrib import admin
+        from .admin_security import connect_signals
 
-        from .admin_security import AdminLoginForm, connect_signals
-
-        admin.site.login_form = AdminLoginForm
         connect_signals()

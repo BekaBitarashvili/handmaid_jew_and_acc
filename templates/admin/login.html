@@ -38,6 +38,9 @@
 
     <form action="{{ app_path }}" method="post" id="login-form">
         {% csrf_token %}
+        {% comment %}Missing in unfold's template: without it a direct visit to the login page
+        ended on /accounts/profile/ (404) instead of the admin.{% endcomment %}
+        <input type="hidden" name="next" value="{{ next }}">
 
         {% include "unfold/helpers/field.html" with field=form.username %}
 

@@ -293,10 +293,14 @@ class OrderAdmin(BaseModelAdmin):
 
     @display(description=_("phone"))
     def phone_link(self, obj: Order):
+        if not obj.phone:
+            return "—"
         return format_html('<a href="tel:{}">{}</a>', obj.phone, format_phone(obj.phone))
 
     @display(description=_("email"))
     def email_link(self, obj: Order):
+        if obj.anonymized_at:
+            return "—"
         return format_html('<a href="mailto:{0}">{0}</a>', obj.email)
 
     @display(description=_("address"))

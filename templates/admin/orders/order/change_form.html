@@ -54,13 +54,15 @@ banner, the number and statuses, big buttons for the next steps, tap-to-call / t
     <div class="order-contact">
       <p class="order-contact-label">{% if original.has_recipient %}{% translate "Buyer" %}{% else %}{% translate "Customer" %}{% endif %}</p>
       <p class="order-contact-name">{{ original.customer_name }}</p>
-      <a class="order-btn" href="tel:{{ original.phone }}">📞 {{ order_phone }}</a>
-      <a class="order-btn" href="mailto:{{ original.email }}?subject={{ original.number|urlencode }}">✉ {{ original.email }}</a>
+      {% if not original.anonymized_at %}
+        {% if original.phone %}<a class="order-btn" href="tel:{{ original.phone }}">📞 {{ order_phone }}</a>{% endif %}
+        <a class="order-btn" href="mailto:{{ original.email }}?subject={{ original.number|urlencode }}">✉ {{ original.email }}</a>
+      {% endif %}
     </div>
     <div class="order-contact">
       <p class="order-contact-label">{% translate "Delivery" %}</p>
       <p class="order-contact-name">{{ original.delivery_name }}</p>
-      {% if original.requires_address %}<p>{{ original.address_line }}{% if original.city %}, {{ original.city }}{% endif %}</p>{% endif %}
+      {% if original.requires_address %}<p>{% if original.address_line %}{{ original.address_line }}{% if original.city %}, {% endif %}{% endif %}{{ original.city }}</p>{% endif %}
       {% if original.gift_note %}<p class="order-gift">🎁 “{{ original.gift_note }}”</p>{% elif original.gift_wrap %}<p class="order-gift">🎁 {% translate "Gift wrap" %}</p>{% endif %}
     </div>
   </div>

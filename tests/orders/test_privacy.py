@@ -154,7 +154,7 @@ class TestAdmin:
         url = reverse("admin:orders_order_anonymize", args=[order.pk])
         assert url in admin_client.get(change).content.decode()
         page = admin_client.get(url).content.decode()
-        assert "This can&#x27;t be undone." in page or "This can't be undone." in page
+        assert "ამის გაუქმება შეუძლებელია." in page  # "This can't be undone." (Georgian admin)
         assert admin_client.post(url, {}).status_code == 200  # not confirmed: asks again
         order.refresh_from_db()
         assert order.anonymized_at is None
@@ -162,7 +162,8 @@ class TestAdmin:
         order.refresh_from_db()
         assert order.anonymized_at is not None
         html = admin_client.get(change).content.decode()
-        assert "Personal data removed" in html and url not in html
+        assert "პერსონალური მონაცემები წაშლილია" in html and url not in html
+        assert f"mailto:{order.email}" not in html and 'href="tel:"' not in html
 
     def test_no_button_for_open_orders(self, admin_client, en):
         order = order_for(piece())

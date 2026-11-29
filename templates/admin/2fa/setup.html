@@ -1,6 +1,7 @@
 {% extends 'unfold/layouts/unauthenticated.html' %}
 {% load i18n unfold %}
 {% block content %}
+<div class="twofa-page">
   {% include "unfold/helpers/unauthenticated_title.html" with title=_("Set up two-step sign-in") subtitle=site_title %}
   <p class="mb-6 text-sm">{% translate "Every staff account signs in with a password and a code from a phone app. This takes two minutes, once." %}</p>
 
@@ -36,4 +37,5 @@
   <form method="post" action="{% url 'admin:logout' %}" class="mt-6 text-center text-sm">
     {% csrf_token %}<button type="submit" class="underline">{% translate "Sign out" %}</button>
   </form>
+</div>
 {% endblock %}

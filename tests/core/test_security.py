@@ -38,6 +38,15 @@ class TestStorefrontPolicy:
         nonce = re.search(r"'nonce-([^']+)'", response.headers["Content-Security-Policy"])[1]
         assert f'<script type="application/ld+json" nonce="{nonce}">' in response.content.decode()
 
+    def test_htmx_runs_without_eval_or_inline_styles(self, client):
+        html = client.get("/en/").content.decode()
+        config = re.search(r"<meta name=\"htmx-config\" content='([^']+)'>", html)[1]
+        import json
+
+        config = json.loads(config)
+        assert config["allowEval"] is False and config["includeIndicatorStyles"] is False
+        assert "style" not in config["attributesToSettle"]
+
     def test_no_nonce_without_json_ld(self, client):
         assert "nonce-" not in client.get("/en/cart/").headers["Content-Security-Policy"]
 

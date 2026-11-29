@@ -18,7 +18,6 @@ import time
 from django import forms
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.admin.forms import AdminAuthenticationForm
 from django.contrib.auth import BACKEND_SESSION_KEY, HASH_SESSION_KEY, SESSION_KEY
 from django.contrib.auth.models import AnonymousUser
 from django.contrib.auth.signals import user_logged_in, user_login_failed
@@ -32,6 +31,8 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django_otp import DEVICE_ID_SESSION_KEY, devices_for_user, match_token
+from unfold.forms import AuthenticationForm as UnfoldAuthenticationForm
+from unfold.widgets import BASE_INPUT_CLASSES
 
 from .security import is_admin
 
@@ -42,7 +43,7 @@ LAST_SEEN_KEY = "admin_last_seen"
 
 
 # --------------------------------------------------------------------------- sign-in form
-class AdminLoginForm(AdminAuthenticationForm):
+class AdminLoginForm(UnfoldAuthenticationForm):
     """Password + code. The code is checked only after the password was right, and a wrong
     code is reported as a failed login (django-axes counts it)."""
 
@@ -51,7 +52,12 @@ class AdminLoginForm(AdminAuthenticationForm):
         required=False,
         max_length=16,
         widget=forms.TextInput(
-            attrs={"autocomplete": "one-time-code", "inputmode": "numeric", "spellcheck": "false"}
+            attrs={
+                "autocomplete": "one-time-code",
+                "inputmode": "numeric",
+                "spellcheck": "false",
+                "class": " ".join(BASE_INPUT_CLASSES),
+            }
         ),
         help_text=gettext_lazy(
             "6 digits from the app (a backup code works too). Leave it empty only for the "
@@ -60,7 +66,7 @@ class AdminLoginForm(AdminAuthenticationForm):
     )
 
     error_messages = {
-        **AdminAuthenticationForm.error_messages,
+        **UnfoldAuthenticationForm.error_messages,
         "otp_invalid": gettext_lazy(
             "The code is wrong or has expired. Enter the current code from the app."
         ),

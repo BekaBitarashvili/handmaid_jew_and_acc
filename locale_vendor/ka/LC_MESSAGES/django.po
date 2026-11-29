@@ -118,3 +118,11 @@ msgstr "მარკირებული სია"
 
 msgid "Add another %(verbose_name)s"
 msgstr "კიდევ ერთის დამატება: %(verbose_name)s"
+
+msgid "Please correct the error below."
+msgid_plural "Please correct the errors below."
+msgstr[0] "გთხოვთ, გაასწოროთ ქვემოთ მითითებული შეცდომა."
+msgstr[1] "გთხოვთ, გაასწოროთ ქვემოთ მითითებული შეცდომები."
+
+msgid "Return to site"
+msgstr "საიტზე დაბრუნება"

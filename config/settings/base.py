@@ -310,6 +310,8 @@ LOGGING = {
     "root": {"handlers": ["console"], "level": "INFO"},
     "loggers": {
         "django": {"handlers": ["console"], "level": "INFO", "propagate": False},
+        # django-axes logs every sign-in at INFO; failures and lockouts are WARNING.
+        "axes": {"handlers": ["console"], "level": "WARNING", "propagate": False},
     },
 }
 
@@ -340,6 +342,8 @@ UNFOLD = {
         {"rel": "icon", "type": "image/svg+xml", "href": "/static/brand/favicon.svg"},
     ],
     "SHOW_LANGUAGES": True,
+    # Password + the authenticator code (two-step sign-in, apps/core/admin_security.py).
+    "LOGIN": {"form": "apps.core.admin_security.AdminLoginForm"},
     "SHOW_HISTORY": True,
     "SHOW_VIEW_ON_SITE": True,
     "BORDER_RADIUS": "2px",

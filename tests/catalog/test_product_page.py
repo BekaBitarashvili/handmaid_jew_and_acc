@@ -171,7 +171,7 @@ class TestSalePrice:
     def test_json_ld_uses_discounted_price_until_the_sale_ends(self, client, en, on_sale):
         html = page(client, on_sale[0])
         block = re.search(
-            r'<script type="application/ld\+json">(\{"@context":"https://schema.org","@type":"Product".*?)</script>',
+            r'<script type="application/ld\+json"[^>]*>(\{"@context":"https://schema.org","@type":"Product".*?)</script>',
             html,
         )
         offer = json.loads(block.group(1))["offers"]

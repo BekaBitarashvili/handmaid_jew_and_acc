@@ -14,5 +14,5 @@
 <meta property="og:locale:alternate" content="{{ locale }}">{% endfor %}
 <meta name="twitter:card" content="{% if seo.og_image %}summary_large_image{% else %}summary{% endif %}">
 {% endif %}
-{% for block in json_ld_blocks %}<script type="application/ld+json">{{ block }}</script>
+{% for block in json_ld_blocks %}<script type="application/ld+json"{% if nonce %} nonce="{{ nonce }}"{% endif %}>{{ block }}</script>
 {% endfor %}

@@ -147,7 +147,7 @@ class TestPages:
         assert "You save" in page and "30 ₾" in page
         assert "from 5 ₾" in page and "Pickup free" in page
         assert "Add 130 ₾ more for free delivery." in page
-        assert 'style="width: 35%"' in page
+        assert '<rect width="35" height="1" class="fill-clay-text"/>' in page
         assert 'href="/en/checkout/"' in page
 
     def test_free_delivery_reached(self, client, en):

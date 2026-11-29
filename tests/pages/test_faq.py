@@ -12,7 +12,7 @@ NOINDEX = '<meta name="robots" content="noindex'
 def ld(html):
     return [
         json.loads(b)
-        for b in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html)
+        for b in re.findall(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', html)
     ]
 
 

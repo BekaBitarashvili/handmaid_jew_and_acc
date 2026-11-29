@@ -3,7 +3,7 @@
 import sentry_sdk
 
 from .base import *  # noqa: F403
-from .base import LOGGING, REDIS_URL, env
+from .base import ADMIN_CONTENT_SECURITY_POLICY, CONTENT_SECURITY_POLICY, LOGGING, REDIS_URL, env
 
 DEBUG = False
 SECRET_KEY = env("DJANGO_SECRET_KEY")
@@ -21,7 +21,9 @@ CSRF_COOKIE_SECURE = True
 # Start low; raise to 31536000 (1 year) once HTTPS is confirmed working on the domain.
 SECURE_HSTS_SECONDS = env.int("SECURE_HSTS_SECONDS", default=3600)
 SECURE_HSTS_INCLUDE_SUBDOMAINS = env.bool("SECURE_HSTS_INCLUDE_SUBDOMAINS", default=False)
-SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+# HTTPS only: any stray http:// link on a page is fetched over https.
+CONTENT_SECURITY_POLICY["DIRECTIVES"]["upgrade-insecure-requests"] = True
+ADMIN_CONTENT_SECURITY_POLICY["DIRECTIVES"]["upgrade-insecure-requests"] = True
 # Caddy in front of Django (apps/core/ratelimit.py).
 TRUSTED_PROXY_COUNT = env.int("TRUSTED_PROXY_COUNT", default=1)
 
@@ -62,6 +64,10 @@ HUEY = {
     "connection": {"url": env("REDIS_URL", default=REDIS_URL)},
     "consumer": {"workers": 2, "worker_type": "thread"},
 }
+
+# CI runs `check --deploy` with these settings before the real payment providers exist
+# (Phase 1e) and silences only payments.E001 there; production leaves this empty.
+SILENCED_SYSTEM_CHECKS = env.list("SILENCED_SYSTEM_CHECKS", default=[])
 
 # --- Logging: structured JSON to stdout -------------------------------------
 LOGGING["handlers"]["console"]["formatter"] = "json"

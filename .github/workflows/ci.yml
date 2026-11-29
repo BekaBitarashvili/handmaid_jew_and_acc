@@ -68,6 +68,21 @@ jobs:
       - name: Migrations are up to date
         run: uv run python manage.py makemigrations --check --dry-run
 
+      # Production settings with dummy secrets: security checks, CSP, admin URL, proxy count.
+      # Silenced on purpose: payments.E001 (real BOG / TBC providers come in Phase 1e) and
+      # the HSTS subdomain / preload warnings (a decision about the owner's domain, SPEC §12).
+      - name: Deployment checks (production settings)
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.prod
+          DJANGO_SECRET_KEY: ci-only-${{ github.run_id }}-not-a-real-secret-key-0123456789abcdefghij
+          DJANGO_ALLOWED_HOSTS: shop.example.com
+          ADMIN_URL: ci-hidden-admin/
+          AWS_ACCESS_KEY_ID: ci
+          AWS_SECRET_ACCESS_KEY: ci
+          AWS_STORAGE_BUCKET_NAME: ci
+          SILENCED_SYSTEM_CHECKS: payments.E001,security.W005,security.W021
+        run: uv run python manage.py check --deploy --fail-level WARNING
+
       - name: Tests
         run: uv run pytest
 

@@ -25,7 +25,7 @@ def test_base_layout_landmarks(home_ka):
 def test_assets_are_self_hosted(home_ka):
     assert "/static/dist/css/main.css" in home_ka
     assert "/static/vendor/htmx-2.0.11.min.js" in home_ka
-    assert "/static/vendor/alpine-3.17.5.min.js" in home_ka
+    assert "/static/vendor/alpine-csp-3.17.5.min.js" in home_ka
     head = home_ka.split("</head>")[0]
     # No CDN: every script and stylesheet is served from our own origin.
     assert not re.search(r'<script[^>]+src="https?://', head)
@@ -111,7 +111,7 @@ class TestDesignReviewPhase0:
     def test_header_has_the_cart(self, client):
         html = client.get("/ka/").content.decode()
         header = html[html.index("<header") : html.index("</header>")]
-        assert 'href="/ka/cart/"' in header and "cart-load" in header
+        assert 'href="/ka/cart/"' in header and '@click="openCart($event)"' in header
 
     def test_styleguide_marks_active_size_adjust(self, client, settings):
         settings.DEBUG = True

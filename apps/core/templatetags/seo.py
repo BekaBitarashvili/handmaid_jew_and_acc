@@ -15,6 +15,7 @@ def seo_head(context):
         path_alternates(request) if request else {}
     )
     lang = context.get("LANGUAGE_CODE", DEFAULT_LANGUAGE)
+    blocks = [to_json_ld(item) for item in (seo.json_ld if seo else [])]
     return {
         "seo": seo,
         "alternates": alternates,
@@ -22,5 +23,8 @@ def seo_head(context):
         "site_settings": context.get("site_settings"),
         "og_locale": OG_LOCALES.get(lang, ""),
         "og_alternate_locales": [v for k, v in OG_LOCALES.items() if k != lang],
-        "json_ld_blocks": [to_json_ld(item) for item in (seo.json_ld if seo else [])],
+        "json_ld_blocks": blocks,
+        # CSP nonce for the JSON-LD blocks (only asked for when there are some).
+        # str(): django-csp's lazy nonce is falsy until read, and only a read adds it.
+        "nonce": str(request.csp_nonce) if blocks and hasattr(request, "csp_nonce") else "",
     }

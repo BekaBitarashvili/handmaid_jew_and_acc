@@ -1,3 +1,5 @@
+from csp.constants import UNSAFE_INLINE
+from csp.decorators import csp_update
 from django.conf import settings
 from django.db import connection
 from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
@@ -70,6 +72,9 @@ def _swatches(names: tuple[str, ...]) -> list[dict]:
     ]
 
 
+# DEBUG-only page whose swatches are coloured from the design tokens with style="" — the
+# one page allowed inline style attributes (never in production: it 404s there).
+@csp_update({"style-src-attr": [UNSAFE_INLINE]})
 @require_GET
 def styleguide(request: HttpRequest) -> HttpResponse:
     """Design-system reference for checking fonts, tokens and components (DEBUG only)."""

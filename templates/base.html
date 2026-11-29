@@ -19,9 +19,11 @@
   {% endif %}
 
   <link rel="stylesheet" href="{% static 'dist/css/main.css' %}">
+  {# CSP (apps/core/security.py): no eval in htmx, its indicator CSS lives in main.css. #}
+  <meta name="htmx-config" content='{"allowEval": false, "allowScriptTags": false, "includeIndicatorStyles": false}'>
   <script src="{% static 'vendor/htmx-2.0.11.min.js' %}" defer></script>
   <script src="{% static 'js/site.js' %}" defer></script>
-  <script src="{% static 'vendor/alpine-3.17.5.min.js' %}" defer></script>
+  <script src="{% static 'vendor/alpine-csp-3.17.5.min.js' %}" defer></script>
   {% consent_allows "analytics" %}{% include "components/analytics.html" %}{% endconsent_allows %}
   {% block head %}{% endblock %}
 </head>

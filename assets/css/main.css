@@ -723,6 +723,16 @@
     }
   }
 
+  /* htmx's own indicator styles, here instead of the <style> tag it would inject (CSP). */
+  .htmx-indicator {
+    opacity: 0;
+  }
+  .htmx-request .htmx-indicator,
+  .htmx-request.htmx-indicator {
+    opacity: 1;
+    transition: opacity 200ms ease-in;
+  }
+
   /* Cookie bar (SPEC §11): slim, non-modal, sticks to the bottom while it is there. */
   .cookie-slot {
     position: sticky;
@@ -938,6 +948,14 @@
       transform 400ms var(--ease-atelier);
     transition-delay: calc(var(--i, 0) * 60ms + 80ms);
   }
+  /* Staggered fade-in order (was style="--i: n"; the CSP allows no inline styles). */
+  .mobile-menu li.menu-item:nth-child(2) { --i: 1; }
+  .mobile-menu li.menu-item:nth-child(3) { --i: 2; }
+  .mobile-menu li.menu-item:nth-child(4) { --i: 3; }
+  .mobile-menu li.menu-item:nth-child(5) { --i: 4; }
+  .mobile-menu li.menu-item:nth-child(6) { --i: 5; }
+  .mobile-menu li.menu-item:nth-child(n + 7) { --i: 6; }
+  .mobile-menu .menu-item--after { --i: 5; }
   .mobile-menu.is-open .menu-item {
     opacity: 1;
     transform: none;

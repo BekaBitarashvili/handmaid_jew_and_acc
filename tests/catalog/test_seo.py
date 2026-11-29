@@ -24,10 +24,15 @@ def get(client, url) -> str:
     return response.content.decode()
 
 
+LD_JSON = r'<script type="application/ld\+json"[^>]*>(.*?)</script>'
+
+
 def ld_blocks(html: str) -> list[dict]:
     return [
         json.loads(block)
-        for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)
+        for block in re.findall(
+            r'<script type="application/ld\+json"[^>]*>(.*?)</script>', html, re.S
+        )
     ]
 
 

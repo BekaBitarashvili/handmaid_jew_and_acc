@@ -23,7 +23,7 @@ the form. The summary follows delivery / gift wrap via HTMX; everything works wi
   {% if messages %}<div class="mt-8" role="status"><ul class="cart-notices">{% for message in messages %}<li>{{ message }}</li>{% endfor %}</ul></div>{% endif %}
 
   <form method="post" action="{% url 'orders:checkout' %}" novalidate
-        x-data="{ sending: false, address: {% if option.requires_address %}true{% else %}false{% endif %}, fixedCity: {% if option.fixed_city %}true{% else %}false{% endif %} }"
+        x-data="checkoutForm({% if option.requires_address %}true{% else %}false{% endif %}, {% if option.fixed_city %}true{% else %}false{% endif %})"
         @submit="sending = true"
         class="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-16">
     {% csrf_token %}
@@ -31,7 +31,7 @@ the form. The summary follows delivery / gift wrap via HTMX; everything works wi
 
     {# ----------------------------------------------------------- summary #}
     <aside class="lg:order-last" aria-labelledby="summary-title">
-      <details class="checkout-summary border border-sand lg:sticky lg:top-28" x-data x-init="$el.open = window.matchMedia('(min-width: 64rem)').matches">
+      <details class="checkout-summary border border-sand lg:sticky lg:top-28" x-data="openOnDesktop">
         <summary class="flex cursor-pointer items-center justify-between gap-4 px-5 py-4">
           <h2 id="summary-title" class="text-h3">{% translate "Order summary" %}</h2>
           <span id="summary-total" class="price lg:hidden" aria-hidden="true">{{ quote.total|gel }}</span>
@@ -55,16 +55,17 @@ the form. The summary follows delivery / gift wrap via HTMX; everything works wi
       </fieldset>
 
       {# -------------------------------------------------------- delivery #}
-      <fieldset hx-get="{% url 'orders:checkout_summary' %}" hx-trigger="change[target.name==='delivery']"
-                hx-include="[name='delivery']:checked, [name='gift_wrap']" hx-target="#checkout-summary-body" hx-swap="outerHTML">
+      <fieldset>
         <legend class="checkout-legend">{% translate "Delivery" %}</legend>
         <p class="mt-2 text-small text-taupe-text">{% translate "We deliver within Georgia." %}</p>
-        <div class="mt-5 grid gap-3" role="radiogroup" aria-label="{% translate 'Delivery' %}">
+        <div class="mt-5 grid gap-3" role="radiogroup" aria-label="{% translate 'Delivery' %}"
+             hx-get="{% url 'orders:checkout_summary' %}" hx-trigger="change"
+             hx-include="[name='delivery']:checked, [name='gift_wrap']" hx-target="#checkout-summary-body" hx-swap="outerHTML">
           {% for o, price in options %}
             <label class="choice-card">
               <input type="radio" name="delivery" value="{{ o.pk }}" class="size-4 accent-espresso"
                      data-address="{{ o.requires_address|yesno:'1,0' }}" data-fixed-city="{% if o.fixed_city %}1{% else %}0{% endif %}"
-                     @change="address = $el.dataset.address === '1'; fixedCity = $el.dataset.fixedCity === '1'"
+                     @change="pickDelivery($el)"
                      {% if form.delivery.value|stringformat:"s" == o.pk|stringformat:"s" %}checked{% endif %}>
               <span class="flex-1">
                 <span class="block font-serif text-espresso">{{ o.name }}</span>

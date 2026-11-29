@@ -7,6 +7,6 @@ class CoreConfig(AppConfig):
     verbose_name = _("Core")
 
     def ready(self) -> None:
-        from . import georgian
+        from . import checks, georgian  # noqa: F401  (checks register themselves)
 
         georgian.install()

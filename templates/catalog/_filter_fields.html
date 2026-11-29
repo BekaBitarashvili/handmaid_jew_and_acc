@@ -21,7 +21,7 @@
         {% for s in facets.stones %}
           <li><label class="flex cursor-pointer items-center gap-3 py-1">
             <input type="checkbox" name="stone" value="{{ s.slug }}" class="size-4 accent-espresso" {% if s.pk in selected.stone %}checked{% endif %}>
-            <span class="size-3 rounded-full border border-espresso/15" style="background: {{ s.color_hex|default:'transparent' }}" aria-hidden="true"></span>
+            {% include "components/stone_dot.html" with color=s.color_hex %}
             <span>{{ s.name }}</span>
           </label></li>
         {% endfor %}

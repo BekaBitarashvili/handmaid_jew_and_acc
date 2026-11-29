@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import environ
+from csp.constants import NONCE, NONE, SELF, UNSAFE_EVAL, UNSAFE_INLINE
 from django.utils.translation import gettext_lazy as _
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -37,6 +38,7 @@ INSTALLED_APPS = [
     "django_htmx",
     "huey.contrib.djhuey",
     "easy_thumbnails",
+    "csp",
     # Local
     "apps.core",
     "apps.catalog",
@@ -50,6 +52,8 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "apps.core.security.PermissionsPolicyMiddleware",
+    "apps.core.security.SiteCSPMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "apps.core.middleware.LocaleMiddleware",  # ignores Accept-Language
@@ -129,6 +133,8 @@ USE_TZ = True
 MODELTRANSLATION_DEFAULT_LANGUAGE = "ka"
 MODELTRANSLATION_LANGUAGES = ("ka", "en")
 MODELTRANSLATION_FALLBACK_LANGUAGES = ("ka",)
+# The admin's language tabs need jQuery UI; serve our copy, not Google's CDN (CSP).
+JQUERY_UI_URL = "vendor/jquery-ui-1.14.2.min.js"
 
 # --- Static & media ---------------------------------------------------------
 
@@ -199,6 +205,51 @@ HUEY = {
 # --- Security defaults (hardened further in prod.py) ------------------------
 
 X_FRAME_OPTIONS = "DENY"
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin"
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+
+# Content-Security-Policy (django-csp; apps/core/security.py explains both policies).
+# MEDIA_HOST: where product photos are served from in production (S3 / CDN domain).
+MEDIA_HOST = env("MEDIA_HOST", default="")
+_report_uri = env("CSP_REPORT_URI", default="")  # e.g. the Sentry security endpoint
+_media = [f"https://{MEDIA_HOST}"] if MEDIA_HOST else []
+_report = {"report-uri": _report_uri} if _report_uri else {}
+CONTENT_SECURITY_POLICY = {
+    "DIRECTIVES": {
+        "default-src": [SELF],
+        "script-src": [SELF, NONCE],
+        "style-src": [SELF],
+        "img-src": [SELF, "data:", *_media],
+        "font-src": [SELF],
+        "connect-src": [SELF],
+        "media-src": [SELF, *_media],
+        # Phase 1e: the banks' payment pages must be added here — browsers also check
+        # form-action on the redirect that follows the checkout form.
+        "form-action": [SELF],
+        "frame-ancestors": [NONE],
+        "frame-src": [NONE],
+        "base-uri": [SELF],
+        "object-src": [NONE],
+        "manifest-src": [SELF],
+        **_report,
+    }
+}
+ADMIN_CONTENT_SECURITY_POLICY = {
+    "DIRECTIVES": {
+        "default-src": [SELF],
+        "script-src": [SELF, UNSAFE_INLINE, UNSAFE_EVAL],
+        "style-src": [SELF, UNSAFE_INLINE],
+        "img-src": [SELF, "data:", "blob:", *_media],
+        "font-src": [SELF, "data:"],
+        "connect-src": [SELF],
+        "form-action": [SELF],
+        "frame-ancestors": [NONE],
+        "base-uri": [SELF],
+        "object-src": [NONE],
+        **_report,
+    }
+}
 SESSION_COOKIE_HTTPONLY = True
 # HTMX gets the token from `hx-headers` rendered into <body>, so JS never reads the cookie.
 CSRF_COOKIE_HTTPONLY = True

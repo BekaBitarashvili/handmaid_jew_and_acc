@@ -1,6 +1,10 @@
 /*
  * Alpine components for the storefront. Loaded (deferred) before Alpine itself,
  * so these are registered on `alpine:init`.
+ *
+ * Alpine runs as its CSP build (no `new Function`, SPEC §12): attribute expressions are
+ * single expressions over component data (no statements, arrow functions or globals such
+ * as `window`). Anything more goes into a method here.
  */
 const PHONE = window.matchMedia("(max-width: 47.999rem)");
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -12,6 +16,14 @@ const DESKTOP_NAV = window.matchMedia(
 
 function lockPageScroll(locked) {
   document.documentElement.classList.toggle("overflow-hidden", locked);
+}
+
+// Cart links open the drawer instead of the cart page, unless a modifier key asks for a
+// new tab or window.
+function openCartDrawer(event) {
+  if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+  event.preventDefault();
+  window.dispatchEvent(new CustomEvent("cart-load"));
 }
 
 document.addEventListener("alpine:init", () => {
@@ -111,6 +123,12 @@ document.addEventListener("alpine:init", () => {
     get current() {
       return this.variants.length > 1 ? this.variants.find((v) => v.id === this.selected) : null;
     },
+    cartAdded(event) {
+      if (this.unique && event.detail.variant === this.selected) this.inCart = true;
+    },
+    openCart(event) {
+      openCartDrawer(event);
+    },
     choose(id) {
       const variant = this.variants.find((v) => v.id === id);
       if (variant && variant.image !== null) {
@@ -131,6 +149,13 @@ document.addEventListener("alpine:init", () => {
       DESKTOP_NAV.addEventListener("change", (event) => {
         if (event.matches) this.close(false); // rotated / resized to desktop width
       });
+    },
+    escape() {
+      this.close();
+      if (this.searchOpen) this.closeSearch();
+    },
+    openCart(event) {
+      openCartDrawer(event);
     },
     openSearch() {
       if (this.open) this.close(false);
@@ -251,6 +276,36 @@ document.addEventListener("alpine:init", () => {
       this.$refs.track.scrollTo({
         left: this.index * this.$refs.track.clientWidth,
         behavior: REDUCED_MOTION.matches ? "auto" : "smooth",
+      });
+    },
+  }));
+
+  // Checkout: the address fields follow the delivery choice; the Pay button is disabled
+  // while the form is being sent (no double submit).
+  Alpine.data("checkoutForm", (address, fixedCity) => ({
+    sending: false,
+    address,
+    fixedCity,
+    pickDelivery(input) {
+      this.address = input.dataset.address === "1";
+      this.fixedCity = input.dataset.fixedCity === "1";
+    },
+  }));
+
+  // A <details> that starts open from desktop width (the checkout summary).
+  Alpine.data("openOnDesktop", () => ({
+    init() {
+      this.$el.open = window.matchMedia("(min-width: 64rem)").matches;
+    },
+  }));
+
+  // Wishlist share link: copy, then say so for a moment.
+  Alpine.data("copyLink", () => ({
+    copied: false,
+    copy() {
+      navigator.clipboard.writeText(this.$refs.url.value).then(() => {
+        this.copied = true;
+        setTimeout(() => (this.copied = false), 2500);
       });
     },
   }));

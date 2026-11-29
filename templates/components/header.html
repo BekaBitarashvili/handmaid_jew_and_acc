@@ -8,7 +8,7 @@ Solid linen (no backdrop blur): a backdrop-filter would make the header the cont
 for the fixed mobile menu inside it. z-50 on the sticky header puts the menu above the page;
 inside, the bar (z-10) stays above the overlay, so the burger turns into ✕ in place.
 {% endcomment %}
-<header x-data="mobileMenu" @keydown.escape.window="close(); searchOpen && closeSearch()" @keydown.tab="trap($event)"
+<header x-data="mobileMenu" @keydown.escape.window="escape()" @keydown.tab="trap($event)"
         class="sticky top-0 z-50 border-b border-sand bg-linen">
   <div class="container-site relative z-10 grid h-16 grid-cols-[1fr_auto_1fr] items-center bg-linen md:h-[4.5rem]">
 
@@ -53,7 +53,7 @@ inside, the bar (z-10) stays above the overlay, so the burger turns into ✕ in 
       </a>
       {# Cart: opens the drawer (a plain link without JS, with a modifier key, or on /cart/). #}
       <a href="{{ cart_url }}" class="-mr-2 flex items-center gap-1 p-2 text-espresso hover:text-cocoa"
-         {% if request.path != cart_url %}@click="if (!($event.metaKey || $event.ctrlKey || $event.shiftKey)) { $event.preventDefault(); $dispatch('cart-load') }"{% endif %}>
+         {% if request.path != cart_url %}@click="openCart($event)"{% endif %}>
         {% include "components/icon.html" with name="bag" size=20 %}
         {% include "cart/_count.html" with count=cart_count %}
       </a>
@@ -88,10 +88,10 @@ inside, the bar (z-10) stays above the overlay, so the burger turns into ✕ in 
        :class="revealed && 'is-open'">
     <ul class="container-site flex-1 pb-8 pt-8">
       {% for item in nav %}
-        <li class="menu-item" style="--i: {{ forloop.counter0 }}"><a href="{{ item.url }}" @click="close(false)" class="menu-link" {% if item.active %}aria-current="page"{% endif %}>{{ item.label }}</a></li>
+        <li class="menu-item"><a href="{{ item.url }}" @click="close(false)" class="menu-link" {% if item.active %}aria-current="page"{% endif %}>{{ item.label }}</a></li>
       {% endfor %}
     </ul>
-    <div class="menu-item container-site" style="--i: {{ nav|length }}">
+    <div class="menu-item menu-item--after container-site">
       <div class="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-sand py-6 text-small">
         <a href="{% url 'pages:account' %}" @click="close(false)" class="link">{% translate "Account" %}</a>
         <a href="{% url 'wishlist:list' %}" @click="close(false)" class="link">{% translate "Wishlist" %} <span id="wishlist-count">({{ wishlist_count|default:0 }})</span></a>

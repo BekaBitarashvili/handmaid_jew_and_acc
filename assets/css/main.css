@@ -723,6 +723,15 @@
     }
   }
 
+  /* Honeypot of the contact form: off-screen for people, still filled by bots. */
+  .hp-field {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
   /* Cookie list (Cookie Policy): a table from tablet up, labelled rows on phones. */
   .cookie-table {
     border-collapse: collapse;

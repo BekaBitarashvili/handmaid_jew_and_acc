@@ -1,13 +1,22 @@
+from urllib.parse import quote, urlencode
+
+from django import forms
 from django.contrib import admin
+from django.template.defaultfilters import linebreaksbr
+from django.urls import reverse
 from django.utils import translation
 from django.utils.html import format_html
+from django.utils.text import Truncator
+from django.utils.timezone import localtime
 from django.utils.translation import gettext_lazy as _
 from modeltranslation.admin import TabbedTranslationAdmin
 from unfold.decorators import display
 
 from apps.core.admin_base import BaseModelAdmin
+from apps.core.phones import format_phone
 
-from .models import FAQGroup, FAQItem, HeroSlide, Page
+from .contact import mark_handled
+from .models import ContactMessage, FAQGroup, FAQItem, HeroSlide, Page
 from .services import save_page
 
 
@@ -84,3 +93,121 @@ class FAQItemAdmin(BaseModelAdmin, TabbedTranslationAdmin):
     ordering_field = "sort_order"
     hide_ordering_field = True
     fields = ("group", "question", "answer", "is_active")
+
+
+class InboxFilter(admin.SimpleListFilter):
+    """Opens on the messages still waiting for an answer."""
+
+    title = _("show")
+    parameter_name = "view"
+
+    def lookups(self, request, model_admin):
+        return (("handled", _("Handled")), ("all", _("All messages")))
+
+    def choices(self, changelist):
+        yield {
+            "selected": self.value() is None,
+            "query_string": changelist.get_query_string(remove=[self.parameter_name]),
+            "display": _("Waiting for an answer"),
+        }
+        for value, label in self.lookup_choices:
+            yield {
+                "selected": self.value() == value,
+                "query_string": changelist.get_query_string({self.parameter_name: value}),
+                "display": label,
+            }
+
+    def queryset(self, request, queryset):
+        if self.value() == "all":
+            return queryset
+        return queryset.filter(handled_at__isnull=self.value() != "handled")
+
+
+class ContactMessageForm(forms.ModelForm):
+    handled = forms.BooleanField(label=_("Handled"), required=False)
+
+    class Meta:
+        model = ContactMessage
+        fields = ()
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["handled"].initial = self.instance.is_handled
+
+
+@admin.register(ContactMessage)
+class ContactMessageAdmin(BaseModelAdmin):
+    """Inbox: messages are read-only; the owner answers by email or phone (Reply-To is the
+    customer in the notification email too) and ticks "Handled"."""
+
+    form = ContactMessageForm
+    list_display = ("sender", "snippet", "received", "state")
+    list_filter = (InboxFilter,)
+    search_fields = ("name", "email", "phone", "order_number", "message")
+    actions = ("mark_as_handled",)
+    readonly_fields = ("received", "reply", "call", "order_link", "message_text", "language")
+    fieldsets = (
+        (None, {"fields": ("message_text", "received", "language")}),
+        (_("Answer"), {"fields": ("reply", "call", "order_link", "handled")}),
+    )
+
+    def has_add_permission(self, request):
+        return False
+
+    def save_model(self, request, obj, form, change):
+        if form.cleaned_data.get("handled"):
+            mark_handled(obj)
+        elif obj.handled_at is not None:
+            obj.handled_at = None
+            obj.save(update_fields=["handled_at"])
+
+    @admin.action(description=_("Mark as handled"))
+    def mark_as_handled(self, request, queryset):
+        for message in queryset.filter(handled_at__isnull=True):
+            mark_handled(message)
+
+    @display(description=_("from"))
+    def sender(self, obj: ContactMessage):
+        return format_html("{}<br><small>{}</small>", obj.name, obj.email)
+
+    @display(description=_("message"))
+    def snippet(self, obj: ContactMessage):
+        return Truncator(obj.message).chars(80)
+
+    @display(description=_("received"))
+    def received(self, obj: ContactMessage):
+        return localtime(obj.created_at).strftime("%d.%m.%Y %H:%M")
+
+    @display(description=_("status"), label={_("New"): "warning", _("Handled"): "success"})
+    def state(self, obj: ContactMessage):
+        return _("Handled") if obj.is_handled else _("New")
+
+    @display(description=_("message"))
+    def message_text(self, obj: ContactMessage):
+        return format_html('<div class="contact-message">{}</div>', linebreaksbr(obj.message))
+
+    @display(description=_("email"))
+    def reply(self, obj: ContactMessage):
+        subject = urlencode({"subject": _("Re: your message")}, quote_via=quote)
+        return format_html(
+            '<a class="order-btn" href="mailto:{}?{}">{} {}</a>',
+            obj.email,
+            subject,
+            _("Reply to"),
+            obj.email,
+        )
+
+    @display(description=_("phone"))
+    def call(self, obj: ContactMessage):
+        if not obj.phone:
+            return "—"
+        return format_html(
+            '<a class="order-btn" href="tel:{}">{}</a>', obj.phone, format_phone(obj.phone)
+        )
+
+    @display(description=_("order"))
+    def order_link(self, obj: ContactMessage):
+        if obj.order_id:
+            url = reverse("admin:orders_order_change", args=[obj.order_id])
+            return format_html('<a class="link" href="{}">{}</a>', url, obj.order_number)
+        return f"{obj.order_number} ({_('not found')})" if obj.order_number else "—"

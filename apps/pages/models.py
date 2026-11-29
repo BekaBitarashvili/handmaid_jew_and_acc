@@ -153,3 +153,38 @@ class FAQItem(models.Model):
 
     def __str__(self) -> str:
         return self.question
+
+
+class ContactMessage(models.Model):
+    """A message sent through the contact form (SPEC §5 pages). The owner answers by email
+    or phone and marks it handled."""
+
+    name = models.CharField(_("name"), max_length=150)
+    email = models.EmailField(_("email"))
+    phone = models.CharField(_("phone"), max_length=20, blank=True)  # E.164
+    order_number = models.CharField(_("order number"), max_length=20, blank=True)
+    order = models.ForeignKey(
+        "orders.Order",
+        verbose_name=_("order"),
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="contact_messages",
+    )
+    message = models.TextField(_("message"))
+    language = models.CharField(_("language"), max_length=5, default="ka")
+    created_at = models.DateTimeField(_("received"), auto_now_add=True, db_index=True)
+    handled_at = models.DateTimeField(_("handled"), null=True, blank=True)
+    anonymized_at = models.DateTimeField(_("personal data removed"), null=True, blank=True)
+
+    class Meta:
+        verbose_name = _("contact message")
+        verbose_name_plural = _("contact messages")
+        ordering = ("-created_at",)
+
+    def __str__(self) -> str:
+        return f"{self.name} — {self.created_at:%d.%m.%Y}"
+
+    @property
+    def is_handled(self) -> bool:
+        return self.handled_at is not None

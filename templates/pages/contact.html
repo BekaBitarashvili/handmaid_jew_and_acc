@@ -1,26 +1,39 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n navigation %}
 {% block content %}
 <div class="container-site py-16 md:py-24">
-  <div class="mx-auto max-w-2xl text-center">
+  <div class="text-center">
     {% include "components/star.html" with size=18 class="mx-auto text-clay" %}
     <h1 class="display mt-6">{% translate "Contact" %}</h1>
-    <p class="mt-6 text-cocoa">{% translate "Questions about a piece, a custom order or delivery — write or call." %}</p>
-    <dl class="mt-12 space-y-6 text-left sm:text-center">
-      {% if site_settings.contact_email %}
-        <div><dt class="label text-taupe-text">{% translate "Email" %}</dt>
-          <dd class="mt-1 font-serif text-h3"><a class="link" href="mailto:{{ site_settings.contact_email }}">{{ site_settings.contact_email }}</a></dd></div>
-      {% endif %}
-      {% if site_settings.contact_phone %}
-        <div><dt class="label text-taupe-text">{% translate "Phone" %}</dt>
-          <dd class="mt-1 font-serif text-h3"><a class="link" href="tel:{{ site_settings.contact_phone|cut:' ' }}">{{ site_settings.contact_phone }}</a></dd></div>
-      {% endif %}
-      {% if site_settings.contact_address %}
-        <div><dt class="label text-taupe-text">{% translate "Address" %}</dt>
-          <dd class="mt-1 font-serif text-h3">{{ site_settings.contact_address }}</dd></div>
-      {% endif %}
-    </dl>
-    {% include "components/social_links.html" with class="mt-12 justify-center" %}
+    <p class="mx-auto mt-6 max-w-xl text-cocoa">{% translate "Questions about a piece, a custom order or delivery — write or call." %}</p>
+  </div>
+
+  <div class="mx-auto mt-14 grid max-w-5xl gap-14 md:mt-20 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-20">
+    <section aria-labelledby="contact-details">
+      <h2 id="contact-details" class="sr-only">{% translate "Contact details" %}</h2>
+      <dl class="space-y-6">
+        {% if site_settings.contact_email %}
+          <div><dt class="label text-taupe-text">{% translate "Email" %}</dt>
+            <dd class="mt-1 font-serif text-h3 break-words"><a class="link" href="mailto:{{ site_settings.contact_email }}">{{ site_settings.contact_email }}</a></dd></div>
+        {% endif %}
+        {% if site_settings.contact_phone %}
+          <div><dt class="label text-taupe-text">{% translate "Phone" %}</dt>
+            <dd class="mt-1 font-serif text-h3"><a class="link" href="tel:{{ site_settings.contact_phone|cut:' ' }}">{{ site_settings.contact_phone }}</a></dd></div>
+        {% endif %}
+        {% if site_settings.contact_address %}
+          <div><dt class="label text-taupe-text">{% translate "Address" %}</dt>
+            <dd class="mt-1 font-serif text-h3">{{ site_settings.contact_address }}</dd></div>
+        {% endif %}
+      </dl>
+      {% include "components/social_links.html" with class="mt-10" %}
+      {% faq_url as faq_link %}
+      {% if faq_link %}<p class="mt-10 text-small text-cocoa">{% blocktranslate %}Quick answers may already be in the <a class="link" href="{{ faq_link }}">FAQ</a>.{% endblocktranslate %}</p>{% endif %}
+    </section>
+
+    <section aria-labelledby="contact-form-title" class="border-t border-sand pt-12 lg:border-l lg:border-t-0 lg:pl-20 lg:pt-0">
+      <h2 id="contact-form-title" class="font-serif text-h2 text-espresso">{% translate "Write to us" %}</h2>
+      {% include "pages/_contact_form_partial.html" %}
+    </section>
   </div>
 </div>
 {% endblock %}

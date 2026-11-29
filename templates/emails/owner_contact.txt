@@ -1,0 +1,10 @@
+{% load i18n phones %}{% autoescape off %}{% blocktranslate with name=message.name %}Message from {{ name }}{% endblocktranslate %}
+
+{{ message.email }}{% if message.phone %} · {{ message.phone|phone }}{% endif %}
+{% if message.order_number %}{% translate "Order" %}: {{ message.order_number }}{% if not order_url %} ({% translate "not found" %}){% endif %}
+{% endif %}
+{{ message.message }}
+
+{% translate "Press Reply in your mail app to answer the customer directly." %}
+{% if admin_url %}{{ admin_url }}{% endif %}
+{% endautoescape %}

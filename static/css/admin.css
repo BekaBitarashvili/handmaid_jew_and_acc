@@ -65,3 +65,6 @@ trix-editor {
 @media (max-width: 640px) {
   .order-actions .order-btn { flex: 1 1 100%; }
 }
+
+/* Contact inbox: the customer's message, easy to read on a phone. */
+.contact-message { max-width: 42rem; padding: 12px 16px; border-left: 2px solid #6f5b4c; background: #f7f1ea; color: #2a1a0f; font-size: 15px; line-height: 1.6; white-space: normal; }

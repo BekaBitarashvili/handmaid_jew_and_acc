@@ -1,0 +1,11 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate with name=message.name %}Thank you, {{ name }}{% endblocktranslate %}
+
+{% translate "Thank you for writing. Your message has arrived." %}
+{% if note %}
+{{ note }}
+{% endif %}
+{% translate "Your message" %}:
+{{ message.message }}
+
+{{ brand }} · {{ home_url }}
+{% endautoescape %}

@@ -171,6 +171,7 @@ CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"
 PAYMENT_PROVIDERS = {"bog": "fake", "tbc": "fake"}
 PAYMENTS_ALLOW_FAKE = False
 CHECKOUT_RATE_LIMIT = 10  # orders per IP per 10 minutes (SPEC §12)
+CONTACT_RATE_LIMIT = 5  # contact messages per IP per hour
 
 # --- Client IP and rate limits (SPEC §12) -----------------------------------
 # How many proxies of ours (Caddy) sit in front of Django and add themselves to
@@ -341,6 +342,12 @@ UNFOLD = {
                         "title": _("Orders"),
                         "icon": "receipt_long",
                         "link": _admin_url("admin:orders_order_changelist"),
+                    },
+                    {
+                        "title": _("Contact messages"),
+                        "icon": "mail",
+                        "link": _admin_url("admin:pages_contactmessage_changelist"),
+                        "badge": "apps.pages.admin_badges.unhandled_messages",
                     },
                     {
                         "title": _("Delivery options"),

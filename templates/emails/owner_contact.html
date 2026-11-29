@@ -1,0 +1,11 @@
+{% extends "emails/base.html" %}
+{% load i18n phones %}
+{% block preheader %}{{ message.message|truncatechars:90 }}{% endblock %}
+{% block heading %}{% blocktranslate with name=message.name %}Message from {{ name }}{% endblocktranslate %}{% endblock %}
+{% block body %}
+<p style="margin:0 0 4px;"><a href="mailto:{{ message.email }}" style="color:#2a1a0f;">{{ message.email }}</a>{% if message.phone %} &middot; <a href="tel:{{ message.phone }}" style="color:#2a1a0f;">{{ message.phone|phone }}</a>{% endif %}</p>
+{% if message.order_number %}<p style="margin:0 0 4px;">{% translate "Order" %}: {% if order_url %}<a href="{{ order_url }}" style="color:#2a1a0f;">{{ message.order_number }}</a>{% else %}{{ message.order_number }} ({% translate "not found" %}){% endif %}</p>{% endif %}
+<div style="margin:16px 0;padding:12px 16px;border-left:2px solid #6f5b4c;background-color:#efe5db;color:#2a1a0f;">{{ message.message|linebreaksbr }}</div>
+<p style="margin:0 0 12px;color:#6e5c48;">{% translate "Press Reply in your mail app to answer the customer directly." %}</p>
+{% if admin_url %}{% translate "Open in the admin" as label %}{% include "emails/_button.html" with url=admin_url label=label %}{% endif %}
+{% endblock %}

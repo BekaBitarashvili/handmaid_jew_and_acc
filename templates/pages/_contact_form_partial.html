@@ -1,0 +1,41 @@
+{% load i18n %}{% comment %}
+Contact form or, once sent, the thank-you note. HTMX swaps this block in place; without JS
+the form posts normally and the page comes back with ?sent=1.
+Context: form, sent, stamp, message_max.
+{% endcomment %}<div id="contact-form" class="mt-6">
+  {% if sent %}
+    <div class="border-l-2 border-clay-text bg-shell px-5 py-5 outline-none" role="status" tabindex="-1" x-data x-init="$el.focus()">
+      <p class="font-serif text-h3 text-espresso">{% translate "Thank you — your message has arrived." %}</p>
+      <p class="mt-2 text-cocoa">{% translate "We have also sent a copy to your email." %}</p>
+    </div>
+  {% else %}
+    <form method="post" action="{% url 'pages:contact' %}" novalidate
+          hx-post="{% url 'pages:contact' %}" hx-target="#contact-form" hx-swap="outerHTML"
+          x-data="{ sending: false }" @submit="sending = true" @htmx:after-request="sending = false"
+          class="grid gap-5">
+      {% csrf_token %}
+      {% if form.errors %}
+        <div class="border-l-2 border-error bg-shell px-5 py-4 outline-none" role="alert" tabindex="-1" x-data x-init="$el.focus()">
+          <p class="font-medium text-error">{% if form.non_field_errors %}{{ form.non_field_errors|join:" " }}{% else %}{% translate "Please check the highlighted fields." %}{% endif %}</p>
+        </div>
+      {% endif %}
+      <input type="hidden" name="started" value="{{ stamp }}">
+      <div class="hp-field" aria-hidden="true">
+        <label for="id_website">{% translate "Leave this field empty" %}</label>
+        <input id="id_website" type="text" name="website" tabindex="-1" autocomplete="off">
+      </div>
+      <div class="grid gap-5 sm:grid-cols-2">
+        {% include "components/field.html" with field=form.name autocomplete="name" %}
+        {% include "components/field.html" with field=form.email type="email" autocomplete="email" inputmode="email" %}
+        {% include "components/field.html" with field=form.phone type="tel" autocomplete="tel" inputmode="tel" optional=True %}
+        {% include "components/field.html" with field=form.order_number optional=True placeholder="26-1001" %}
+      </div>
+      {% include "components/field.html" with field=form.message type="textarea" rows=6 maxlength=message_max counter=True %}
+      {% url 'pages:privacy' as privacy_url %}
+      <p class="text-small text-taupe-text">{% blocktranslate %}See our <a class="link" href="{{ privacy_url }}">privacy policy</a>.{% endblocktranslate %}</p>
+      <div>
+        <button type="submit" class="btn btn-primary w-full sm:w-auto" :disabled="sending">{% translate "Send message" %}</button>
+      </div>
+    </form>
+  {% endif %}
+</div>

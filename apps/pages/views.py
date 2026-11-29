@@ -1,8 +1,11 @@
+from django.conf import settings
 from django.http import HttpRequest, HttpResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.html import strip_tags
+from django.utils.translation import get_language
 from django.utils.translation import gettext as _
+from django.views.decorators.http import require_http_methods
 
 from apps.catalog.models import Category
 from apps.catalog.queries import (
@@ -14,9 +17,12 @@ from apps.catalog.queries import (
 )
 from apps.core.cookies import site_cookies
 from apps.core.models import SiteSettings
+from apps.core.ratelimit import limited, too_many
 from apps.core.seo import Seo, alternates, describe, simple_seo
 from apps.promotions.services import applies, running_sales
 
+from .contact import receive
+from .forms import MESSAGE_MAX, ContactForm, new_stamp
 from .models import HeroSlide, Page
 from .services import faq_groups
 
@@ -77,11 +83,36 @@ def about(request: HttpRequest) -> HttpResponse:
     )
 
 
+CONTACT_WINDOW = 60 * 60  # settings.CONTACT_RATE_LIMIT messages per IP per hour
+
+
+@require_http_methods(["GET", "POST"])
 def contact(request: HttpRequest) -> HttpResponse:
-    """Contact details from Site settings; the contact form arrives in Phase 2."""
-    return render(
-        request, "pages/contact.html", {"seo": simple_seo(request, "pages:contact", _("Contact"))}
-    )
+    """Contact details from Site settings and the contact form. With HTMX the form swaps to
+    the thank-you note in place; without JS it is a normal POST + redirect."""
+    form = ContactForm(request.POST if request.method == "POST" else None)
+    sent = request.method == "GET" and request.GET.get("sent") == "1"
+    if request.method == "POST" and form.is_valid():
+        if limited(request, "contact", settings.CONTACT_RATE_LIMIT, CONTACT_WINDOW):
+            if not request.htmx:
+                return too_many(request)
+            form.add_error(None, _("Too many messages. Please wait a while and try again."))
+        else:
+            if not form.is_bot():  # a bot gets the same thank-you, but nothing is kept
+                receive(form.cleaned_data, get_language() or "ka")
+            if not request.htmx:
+                return redirect(f"{reverse('pages:contact')}?sent=1#contact-form")
+            sent = True
+    context = {
+        "form": form,
+        "sent": sent,
+        "stamp": request.POST.get("started") or new_stamp(),
+        "message_max": MESSAGE_MAX,
+        "seo": simple_seo(request, "pages:contact", _("Contact"), noindex=sent),
+    }
+    if request.htmx:
+        return render(request, "pages/_contact_form_partial.html", context)
+    return render(request, "pages/contact.html", context)
 
 
 def account(request: HttpRequest) -> HttpResponse:

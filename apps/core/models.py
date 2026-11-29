@@ -60,6 +60,15 @@ class SiteSettings(models.Model):
         blank=True,
         help_text=_("Optional one-line message at the top of every page."),
     )
+    contact_auto_reply_note = models.CharField(
+        _("extra line in the contact auto-reply"),
+        max_length=300,
+        blank=True,
+        help_text=_(
+            "Optional. Added to the automatic reply a customer gets after writing through the "
+            "contact form (for example, when you usually answer). Empty = no extra line."
+        ),
+    )
     maintenance_mode = models.BooleanField(_("maintenance mode"), default=False)
 
     class Meta:

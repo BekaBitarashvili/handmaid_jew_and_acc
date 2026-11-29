@@ -34,7 +34,14 @@ class SiteSettingsAdmin(BaseModelAdmin, TabbedTranslationAdmin):
         (_("Brand"), {"fields": ("brand_name", "logo", "intro_text", "announcement_bar")}),
         (
             _("Contact"),
-            {"fields": ("contact_phone", "contact_email", "contact_address")},
+            {
+                "fields": (
+                    "contact_phone",
+                    "contact_email",
+                    "contact_address",
+                    "contact_auto_reply_note",
+                )
+            },
         ),
         (
             _("Social"),

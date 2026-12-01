@@ -121,9 +121,7 @@ def test_mobile_menu_traps_focus_and_closes_with_escape(page, live_server, shop,
         assert page.evaluate("!!document.activeElement.closest('header, #mobile-menu')")
     page.keyboard.press("Escape")
     expect(page.locator(burger)).to_have_attribute("aria-expanded", "false")
-    assert page.evaluate(f"document.activeElement === document.querySelector('{burger}')"), (
-        "focus returns to the menu button"
-    )
+    expect(page.locator(burger)).to_be_focused()  # focus returns to the menu button
     assert keys.missing_rings() == []
 
 
@@ -145,13 +143,8 @@ def test_cart_drawer_escape_returns_focus(page, live_server, shop, walk):
     page.keyboard.press("Escape")
     expect(drawer).not_to_have_attribute("open", "")
     # A one-of-a-kind piece: "Add to cart" turned into "In your cart"; focus goes there.
-    returned = page.evaluate(
-        """() => {
-            const el = document.activeElement;
-            return {inCart: el.hasAttribute('data-cart-return'), shown: el.checkVisibility()};
-        }"""
-    )
-    assert returned == {"inCart": True, "shown": True}
+    # (The dialog's close event runs a task after "open" is removed: let expect wait.)
+    expect(page.locator("main [data-cart-return]")).to_be_focused()
 
 
 def test_reduced_motion_turns_animation_off(page, live_server, shop):

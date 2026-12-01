@@ -53,6 +53,8 @@ RUN groupadd --system app && useradd --system --gid app --home /app app
 WORKDIR /app
 COPY --from=deps /opt/venv /opt/venv
 COPY --from=build --chown=app:app /app /app
+# The folder itself too: gunicorn writes its control socket there.
+RUN chown app:app /app
 USER app
 EXPOSE 8000
 CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--access-logfile", "-"]

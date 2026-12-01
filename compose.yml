@@ -1,10 +1,36 @@
 name: jewelry-shop
 
 # Daily development: `docker compose up -d db redis mailpit`, Django runs on the host.
-# Production-like smoke test of the image: `docker compose --profile app up --build`
-#   (prod settings over plain HTTP: pages and /healthz/ work; admin login needs HTTPS,
-#    which comes with the Caddy setup at deploy time).
+# Production-like stack: `docker compose --profile app up --build` -> http://localhost:8000
+#   prod settings (gunicorn, DEBUG off, WhiteNoise) over plain HTTP, with a local S3 server
+#   (SeaweedFS) for media in place of R2: `s3-init` creates the buckets and copies the dev
+#   media/ folder, so the dev database's photos show. Uses the dev database. Admin login
+#   needs HTTPS (comes with Caddy at deploy time). Used for Lighthouse runs (SPEC §12).
 # Translations: `uv run python scripts/i18n.py make|compile` (uses the `tools` service).
+
+x-app-env: &app-env
+  DJANGO_SETTINGS_MODULE: config.settings.prod
+  DATABASE_URL: postgres://${POSTGRES_USER:-shop}:${POSTGRES_PASSWORD:-shop}@db:5432/${POSTGRES_DB:-shop}
+  REDIS_URL: redis://redis:6379/0
+  REDIS_CACHE_URL: redis://redis:6379/1
+  EMAIL_URL: smtp://mailpit:1025
+  DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+  SECURE_SSL_REDIRECT: "False"
+  CSP_UPGRADE_INSECURE_REQUESTS: "False"
+  TRUSTED_PROXY_COUNT: "0"
+  # Local only, like CI: the real BOG / TBC providers arrive in Phase 1e.
+  SILENCED_SYSTEM_CHECKS: payments.E001
+  # Local S3 (SeaweedFS, no auth): the app talks to s3:8333, browsers load localhost:8333.
+  AWS_ACCESS_KEY_ID: local
+  AWS_SECRET_ACCESS_KEY: local
+  AWS_STORAGE_BUCKET_NAME: media
+  AWS_PRIVATE_BUCKET_NAME: private
+  AWS_S3_ENDPOINT_URL: http://s3:8333
+  AWS_S3_REGION_NAME: us-east-1
+  AWS_S3_ADDRESSING_STYLE: path
+  AWS_S3_CUSTOM_DOMAIN: localhost:8333/media
+  AWS_S3_URL_PROTOCOL: "http:"
+  MEDIA_HOST: http://localhost:8333
 
 x-app: &app
   build:
@@ -13,19 +39,14 @@ x-app: &app
   env_file:
     - path: .env
       required: false
-  environment:
-    DJANGO_SETTINGS_MODULE: config.settings.prod
-    DATABASE_URL: postgres://${POSTGRES_USER:-shop}:${POSTGRES_PASSWORD:-shop}@db:5432/${POSTGRES_DB:-shop}
-    REDIS_URL: redis://redis:6379/0
-    REDIS_CACHE_URL: redis://redis:6379/1
-    EMAIL_URL: smtp://mailpit:1025
-    DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
-    SECURE_SSL_REDIRECT: "False"
+  environment: *app-env
   depends_on:
     db:
       condition: service_healthy
     redis:
       condition: service_healthy
+    s3-init:
+      condition: service_completed_successfully
   restart: unless-stopped
   profiles: [app]
 
@@ -77,6 +98,34 @@ services:
     <<: *app
     command: ["python", "manage.py", "run_huey"]
 
+  # Local S3 for the `app` profile (MinIO no longer publishes images; SeaweedFS is
+  # Apache-2.0 and speaks S3). No credentials: any key is accepted.
+  s3:
+    image: chrislusf/seaweedfs:4.56
+    command: server -dir=/data -s3 -s3.port=8333 -ip.bind=0.0.0.0 -master.volumeSizeLimitMB=256
+    ports:
+      - "127.0.0.1:8333:8333"
+    volumes:
+      - s3data:/data
+    restart: unless-stopped
+    profiles: [app]
+
+  s3-init:
+    build:
+      context: .
+      target: runtime
+    env_file:
+      - path: .env
+        required: false
+    environment: *app-env
+    command: ["python", "scripts/s3_local_init.py"]
+    volumes:
+      - ./media:/seed-media:ro
+    depends_on:
+      - s3
+    restart: "no"
+    profiles: [app]
+
   tools:
     build:
       context: .
@@ -91,3 +140,4 @@ services:
 
 volumes:
   pgdata:
+  s3data:

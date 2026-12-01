@@ -21,9 +21,11 @@ CSRF_COOKIE_SECURE = True
 # Start low; raise to 31536000 (1 year) once HTTPS is confirmed working on the domain.
 SECURE_HSTS_SECONDS = env.int("SECURE_HSTS_SECONDS", default=3600)
 SECURE_HSTS_INCLUDE_SUBDOMAINS = env.bool("SECURE_HSTS_INCLUDE_SUBDOMAINS", default=False)
-# HTTPS only: any stray http:// link on a page is fetched over https.
-CONTENT_SECURITY_POLICY["DIRECTIVES"]["upgrade-insecure-requests"] = True
-ADMIN_CONTENT_SECURITY_POLICY["DIRECTIVES"]["upgrade-insecure-requests"] = True
+# HTTPS only: any stray http:// link on a page is fetched over https. (Off only for the
+# local production-like stack over plain HTTP: compose's `app` profile.)
+if env.bool("CSP_UPGRADE_INSECURE_REQUESTS", default=True):
+    CONTENT_SECURITY_POLICY["DIRECTIVES"]["upgrade-insecure-requests"] = True
+    ADMIN_CONTENT_SECURITY_POLICY["DIRECTIVES"]["upgrade-insecure-requests"] = True
 # Caddy in front of Django (apps/core/ratelimit.py).
 TRUSTED_PROXY_COUNT = env.int("TRUSTED_PROXY_COUNT", default=1)
 
@@ -38,7 +40,13 @@ STORAGES = {
             "endpoint_url": env("AWS_S3_ENDPOINT_URL", default=None),
             "region_name": env("AWS_S3_REGION_NAME", default=None),
             "custom_domain": env("AWS_S3_CUSTOM_DOMAIN", default=None),
+            # "path" for S3 servers without per-bucket host names (the local SeaweedFS).
+            "addressing_style": env("AWS_S3_ADDRESSING_STYLE", default=None),
+            "url_protocol": env("AWS_S3_URL_PROTOCOL", default="https:"),
             "file_overwrite": False,
+            # Uploads and renditions never change in place (a new upload gets a new name):
+            # browsers and CDNs may keep them for a year (SPEC §12).
+            "object_parameters": {"CacheControl": "public, max-age=31536000, immutable"},
             # Product images are public. Private uploads (commission references,
             # Phase 2) will get their own storage with signed URLs.
             "querystring_auth": False,
@@ -56,6 +64,7 @@ STORAGES["private"] = {
         "bucket_name": env("AWS_PRIVATE_BUCKET_NAME"),
         "custom_domain": None,
         "querystring_auth": True,
+        "object_parameters": {"CacheControl": "private, no-store"},
     },
 }
 

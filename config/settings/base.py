@@ -61,6 +61,9 @@ MIDDLEWARE = [
     "apps.core.security.PermissionsPolicyMiddleware",
     "apps.core.security.SiteCSPMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
+    # HTML compression (SPEC §12). After WhiteNoise, which answers static files itself
+    # (pre-compressed). Django's GZip pads responses against BREACH-style attacks.
+    "django.middleware.gzip.GZipMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "apps.core.middleware.LocaleMiddleware",  # ignores Accept-Language
     "django.middleware.common.CommonMiddleware",
@@ -262,7 +265,8 @@ SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 # MEDIA_HOST: where product photos are served from in production (S3 / CDN domain).
 MEDIA_HOST = env("MEDIA_HOST", default="")
 _report_uri = env("CSP_REPORT_URI", default="")  # e.g. the Sentry security endpoint
-_media = [f"https://{MEDIA_HOST}"] if MEDIA_HOST else []
+# A bare host means https; the local production-like stack passes "http://localhost:8333".
+_media = [MEDIA_HOST if "://" in MEDIA_HOST else f"https://{MEDIA_HOST}"] if MEDIA_HOST else []
 _report = {"report-uri": _report_uri} if _report_uri else {}
 CONTENT_SECURITY_POLICY = {
     "DIRECTIVES": {

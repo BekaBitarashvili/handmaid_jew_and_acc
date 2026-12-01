@@ -226,6 +226,7 @@ PAYMENT_PROVIDERS = {"bog": "fake", "tbc": "fake"}
 PAYMENTS_ALLOW_FAKE = False
 CHECKOUT_RATE_LIMIT = 10  # orders per IP per 10 minutes (SPEC §12)
 CONTACT_RATE_LIMIT = 5  # contact messages per IP per hour
+COMMISSION_RATE_LIMIT = 5  # commission requests per IP per hour
 
 # --- Cookie consent (SPEC §11) ----------------------------------------------
 # Off until analytics exists: then the cookie bar asks (Accept / Reject). The footer's
@@ -437,6 +438,11 @@ UNFOLD = {
                         "link": _admin_url("admin:pages_faqgroup_changelist"),
                     },
                     {
+                        "title": _("Budget ranges"),
+                        "icon": "payments",
+                        "link": _admin_url("admin:pages_budgetrange_changelist"),
+                    },
+                    {
                         "title": _("About and legal pages"),
                         "icon": "gavel",
                         "link": _admin_url("admin:pages_page_changelist"),
@@ -456,6 +462,12 @@ UNFOLD = {
                         "icon": "mail",
                         "link": _admin_url("admin:pages_contactmessage_changelist"),
                         "badge": "apps.pages.admin_badges.unhandled_messages",
+                    },
+                    {
+                        "title": _("Commission requests"),
+                        "icon": "draw",
+                        "link": _admin_url("admin:pages_commissionrequest_changelist"),
+                        "badge": "apps.pages.admin_badges.new_commissions",
                     },
                     {
                         "title": _("Delivery options"),

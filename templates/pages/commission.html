@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load i18n catalog_tags %}
+{% block content %}
+<div class="container-site py-16 md:py-24">
+  <div class="text-center">
+    {% include "components/star.html" with size=18 class="mx-auto text-clay" %}
+    <h1 class="display mt-6">{% translate "Commission a piece" %}</h1>
+    <p class="mx-auto mt-6 max-w-xl text-cocoa">{% translate "Every piece is made once. Describe what you have in mind, and a piece can be made for you." %}</p>
+  </div>
+
+  <div class="mx-auto mt-14 grid max-w-5xl gap-14 md:mt-20 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-20">
+    <section aria-labelledby="commission-reference">
+      {% if product %}
+        <h2 id="commission-reference" class="label text-taupe-text">{% translate "Inspired by" %}</h2>
+        <a href="{{ product.get_absolute_url }}" class="group mt-4 block">
+          <div class="aspect-square overflow-hidden bg-shell">
+            {% product_picture product.images.all.0 "(min-width: 64rem) 22rem, (min-width: 48rem) 40vw, 100vw" css="h-full w-full object-cover" %}
+          </div>
+          <p class="mt-4 font-serif text-h3 text-espresso group-hover:underline">{{ product.name }}</p>
+        </a>
+        <p class="mt-1 text-small text-taupe-text">{{ product.sku }}{% if product.status == "sold" %} · {% translate "Sold" %}{% endif %}</p>
+      {% else %}
+        <h2 id="commission-reference" class="font-serif text-h3 text-espresso">{% translate "How it works" %}</h2>
+        <ol class="mt-6 space-y-4 text-cocoa">
+          <li>{% translate "Describe the piece: stones, colours, length, the occasion." %}</li>
+          <li>{% translate "Add a photo or two of what you like, if you have them." %}</li>
+          <li>{% translate "We write back to talk it through." %}</li>
+        </ol>
+      {% endif %}
+    </section>
+
+    <section aria-labelledby="commission-form-title" class="border-t border-sand pt-12 lg:border-l lg:border-t-0 lg:pl-20 lg:pt-0">
+      <h2 id="commission-form-title" class="font-serif text-h2 text-espresso">{% translate "Your request" %}</h2>
+      {% include "pages/_commission_form_partial.html" %}
+    </section>
+  </div>
+</div>
+{% endblock %}

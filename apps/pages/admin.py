@@ -2,12 +2,14 @@ from urllib.parse import quote, urlencode
 
 from django import forms
 from django.contrib import admin, messages
+from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.forms.models import BaseInlineFormSet
+from django.http import FileResponse, Http404
 from django.template.defaultfilters import linebreaksbr
-from django.urls import reverse
+from django.urls import path, reverse
 from django.utils import translation
-from django.utils.html import format_html
+from django.utils.html import format_html, format_html_join
 from django.utils.text import Truncator
 from django.utils.timezone import localtime
 from django.utils.translation import gettext
@@ -20,8 +22,19 @@ from apps.catalog.services.images import InvalidImageError, process_upload
 from apps.core.admin_base import BaseModelAdmin, BaseStackedInline
 from apps.core.phones import format_phone
 
+from .commission import anonymize_request
 from .contact import anonymize_message, mark_handled
-from .models import ContactMessage, FAQGroup, FAQItem, HeroSlide, Page, PageSection
+from .models import (
+    BudgetRange,
+    CommissionPhoto,
+    CommissionRequest,
+    ContactMessage,
+    FAQGroup,
+    FAQItem,
+    HeroSlide,
+    Page,
+    PageSection,
+)
 from .services import full_width_count, save_page
 
 
@@ -312,3 +325,214 @@ class ContactMessageAdmin(BaseModelAdmin):
             url = reverse("admin:orders_order_change", args=[obj.order_id])
             return format_html('<a class="link" href="{}">{}</a>', url, obj.order_number)
         return f"{obj.order_number} ({_('not found')})" if obj.order_number else "—"
+
+
+@admin.register(BudgetRange)
+class BudgetRangeAdmin(BaseModelAdmin, TabbedTranslationAdmin):
+    """The budget choices on the commission form."""
+
+    list_display = ("label", "is_active")
+    ordering_field = "sort_order"
+    hide_ordering_field = True
+    fields = ("label", "is_active")
+
+
+class CommissionInboxFilter(admin.SimpleListFilter):
+    """Opens on the requests still open (new or in talks)."""
+
+    title = _("show")
+    parameter_name = "view"
+
+    def lookups(self, request, model_admin):
+        return (
+            ("accepted", _("Accepted")),
+            ("declined", _("Declined")),
+            ("all", _("All requests")),
+        )
+
+    def choices(self, changelist):
+        yield {
+            "selected": self.value() is None,
+            "query_string": changelist.get_query_string(remove=[self.parameter_name]),
+            "display": _("Open"),
+        }
+        for value, label in self.lookup_choices:
+            yield {
+                "selected": self.value() == value,
+                "query_string": changelist.get_query_string({self.parameter_name: value}),
+                "display": label,
+            }
+
+    def queryset(self, request, queryset):
+        value = self.value()
+        if value == "all":
+            return queryset
+        if value in ("accepted", "declined"):
+            return queryset.filter(status=value)
+        return queryset.filter(status__in=CommissionRequest.OPEN)
+
+
+STATUS_LABELS = {
+    "new": "warning",
+    "in_talks": "info",
+    "accepted": "success",
+    "declined": "danger",
+}
+
+
+@admin.register(CommissionRequest)
+class CommissionRequestAdmin(BaseModelAdmin):
+    """Inbox like the contact messages: the request is read-only; the owner answers by email
+    or phone (Reply-To is the customer in the notification email too) and moves the status
+    on. Reference photos are private: they open through `photo_view` (staff only)."""
+
+    list_display = ("sender", "snippet", "reference", "received", "state")
+    list_filter = (CommissionInboxFilter,)
+    search_fields = ("name", "email", "phone", "description", "reference_sku")
+    actions = ("anonymize",)
+    readonly_fields = (
+        "received",
+        "reply",
+        "call",
+        "reference_link",
+        "budget_label",
+        "description_text",
+        "photo_gallery",
+        "language",
+    )
+    fieldsets = (
+        (
+            None,
+            {
+                "fields": (
+                    "description_text",
+                    "photo_gallery",
+                    "reference_link",
+                    "budget_label",
+                    "received",
+                    "language",
+                )
+            },
+        ),
+        (_("Answer"), {"fields": ("reply", "call", "status", "internal_notes")}),
+    )
+
+    def has_add_permission(self, request):
+        return False
+
+    def get_urls(self):
+        return [
+            path(
+                "<int:pk>/photo/<int:photo_pk>/",
+                self.admin_site.admin_view(self.photo_view),
+                name="pages_commissionrequest_photo",
+            ),
+            *super().get_urls(),
+        ]
+
+    def photo_view(self, request, pk: int, photo_pk: int):
+        """Stream one private reference photo to staff (never a public URL)."""
+        if not self.has_view_permission(request):
+            raise PermissionDenied
+        photo = CommissionPhoto.objects.filter(pk=photo_pk, request_id=pk).first()
+        if photo is None:
+            raise Http404
+        try:
+            handle = photo.image.open("rb")
+        except FileNotFoundError as error:
+            raise Http404 from error
+        response = FileResponse(handle, content_type="image/jpeg")
+        response["Cache-Control"] = "private, no-store"
+        response["Content-Disposition"] = f'inline; filename="reference-{pk}-{photo_pk}.jpg"'
+        return response
+
+    @admin.action(description=_("Remove personal data (on the sender's request)"))
+    def anonymize(self, request, queryset):
+        for item in queryset:
+            anonymize_request(item)
+        self.message_user(request, _("Personal data removed."))
+
+    @display(description=_("from"))
+    def sender(self, obj: CommissionRequest):
+        return format_html("{}<br><small>{}</small>", obj.name, obj.email)
+
+    @display(description=_("description"))
+    def snippet(self, obj: CommissionRequest):
+        return Truncator(obj.description).chars(80)
+
+    @display(description=_("reference piece"))
+    def reference(self, obj: CommissionRequest):
+        return obj.reference_sku or "—"
+
+    @display(description=_("received"))
+    def received(self, obj: CommissionRequest):
+        return localtime(obj.created_at).strftime("%d.%m.%Y %H:%M")
+
+    @display(description=_("status"), label=STATUS_LABELS)
+    def state(self, obj: CommissionRequest):
+        return obj.status, obj.get_status_display()
+
+    @display(description=_("description"))
+    def description_text(self, obj: CommissionRequest):
+        return format_html(
+            '<div class="contact-message">{}</div>', linebreaksbr(obj.description or "—")
+        )
+
+    @display(description=_("reference photos"))
+    def photo_gallery(self, obj: CommissionRequest):
+        photos = list(obj.photos.all())
+        if not photos:
+            return "—"
+        links = format_html_join(
+            "",
+            '<a href="{0}" target="_blank" rel="noopener" class="commission-photo">'
+            '<img src="{0}" alt="{1}" loading="lazy"></a>',
+            (
+                (
+                    reverse("admin:pages_commissionrequest_photo", args=[obj.pk, photo.pk]),
+                    _("Reference photo %(number)s") % {"number": index},
+                )
+                for index, photo in enumerate(photos, start=1)
+            ),
+        )
+        return format_html('<div class="commission-photos">{}</div>', links)
+
+    @display(description=_("reference piece"))
+    def reference_link(self, obj: CommissionRequest):
+        product = obj.reference_product
+        if product is None:
+            return obj.reference_sku or "—"
+        url = reverse("admin:catalog_product_change", args=[product.pk])
+        first = product.images.first()
+        thumb = admin_thumb(first.image) if first else None
+        if thumb:
+            return format_html(
+                '<a class="link commission-reference" href="{}"><img src="{}" alt="" width="64">'
+                "<span>{} · {}</span></a>",
+                url,
+                thumb.url,
+                product.name,
+                product.sku,
+            )
+        return format_html('<a class="link" href="{}">{} · {}</a>', url, product.name, product.sku)
+
+    @display(description=_("email"))
+    def reply(self, obj: CommissionRequest):
+        if obj.anonymized_at:
+            return "—"
+        subject = urlencode({"subject": _("Re: your commission request")}, quote_via=quote)
+        return format_html(
+            '<a class="order-btn" href="mailto:{}?{}">{} {}</a>',
+            obj.email,
+            subject,
+            _("Reply to"),
+            obj.email,
+        )
+
+    @display(description=_("phone"))
+    def call(self, obj: CommissionRequest):
+        if not obj.phone:
+            return "—"
+        return format_html(
+            '<a class="order-btn" href="tel:{}">{}</a>', obj.phone, format_phone(obj.phone)
+        )

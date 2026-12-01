@@ -6,6 +6,7 @@ from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.fields import RichTextField
+from apps.core.storage import private_storage
 
 LINK_HELP = _(
     "A shop path such as /shop/new/ (the language is added automatically) or a full "
@@ -273,3 +274,101 @@ class ContactMessage(models.Model):
     @property
     def is_handled(self) -> bool:
         return self.handled_at is not None
+
+
+class BudgetRange(models.Model):
+    """A budget choice on the commission form ("up to 100 ₾", …), edited by the owner."""
+
+    label = models.CharField(_("label"), max_length=60)
+    sort_order = models.PositiveIntegerField(_("order"), default=0, db_index=True)
+    is_active = models.BooleanField(_("shown"), default=True)
+
+    class Meta:
+        verbose_name = _("budget range")
+        verbose_name_plural = _("budget ranges")
+        ordering = ("sort_order", "pk")
+
+    def __str__(self) -> str:
+        return self.label
+
+
+class CommissionRequest(models.Model):
+    """“Commission a similar piece” (SPEC §5 pages): a customer describes a piece, optionally
+    starting from a sold one. The owner answers by email or phone."""
+
+    class Status(models.TextChoices):
+        NEW = "new", _("New")
+        IN_TALKS = "in_talks", _("In talks")
+        ACCEPTED = "accepted", _("Accepted")
+        DECLINED = "declined", _("Declined")
+
+    OPEN = (Status.NEW, Status.IN_TALKS)
+
+    reference_product = models.ForeignKey(
+        "catalog.Product",
+        verbose_name=_("reference piece"),
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="commission_requests",
+    )
+    reference_sku = models.CharField(_("reference code"), max_length=20, blank=True)
+    name = models.CharField(_("name"), max_length=150)
+    email = models.EmailField(_("email"))
+    phone = models.CharField(_("phone"), max_length=20, blank=True)  # E.164
+    description = models.TextField(_("description"))
+    budget = models.ForeignKey(
+        BudgetRange,
+        verbose_name=_("budget"),
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    # What the customer saw, kept even if the owner renames or deletes the range.
+    budget_label = models.CharField(_("budget"), max_length=60, blank=True)
+    language = models.CharField(_("language"), max_length=5, default="ka")
+    status = models.CharField(
+        _("status"), max_length=10, choices=Status.choices, default=Status.NEW, db_index=True
+    )
+    internal_notes = models.TextField(
+        _("internal notes"), blank=True, help_text=_("Only you see these.")
+    )
+    created_at = models.DateTimeField(_("received"), auto_now_add=True, db_index=True)
+    anonymized_at = models.DateTimeField(_("personal data removed"), null=True, blank=True)
+
+    class Meta:
+        verbose_name = _("commission request")
+        verbose_name_plural = _("commission requests")
+        ordering = ("-created_at",)
+
+    def __str__(self) -> str:
+        return f"{self.name} — {self.created_at:%d.%m.%Y}"
+
+
+def commission_photo_path(instance: "CommissionPhoto", filename: str) -> str:
+    return f"commissions/{instance.request_id}/{filename}"
+
+
+class CommissionPhoto(models.Model):
+    """A customer's reference photo: private storage, never a public URL (staff open it in
+    the admin). Metadata (incl. GPS) is removed before it is stored."""
+
+    request = models.ForeignKey(
+        CommissionRequest,
+        verbose_name=_("request"),
+        on_delete=models.CASCADE,
+        related_name="photos",
+    )
+    image = models.FileField(
+        _("photo"), upload_to=commission_photo_path, storage=private_storage, max_length=200
+    )
+    sort_order = models.PositiveSmallIntegerField(_("order"), default=0)
+
+    class Meta:
+        verbose_name = _("reference photo")
+        verbose_name_plural = _("reference photos")
+        ordering = ("sort_order", "pk")
+
+    def __str__(self) -> str:
+        return self.image.name

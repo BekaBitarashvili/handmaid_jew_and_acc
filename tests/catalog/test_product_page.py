@@ -58,7 +58,8 @@ class TestSoldPiece:
         assert re.search(r'class="price text-h3 text-sold-text">120', html)
         assert ">Sold<" in html
         assert "Add to cart" not in html
-        assert f"mailto:atelier@example.com?subject=A%20piece%20like%20{product.sku}" in html
+        assert f'href="/en/commission/?product={product.sku}"' in html
+        assert "mailto:" not in html.split("<main", 1)[1].split("</main>", 1)[0]
 
     def test_commission_hidden_when_owner_disallows(self, client, en, shop_email):
         html = page(client, ProductFactory(status=SOLD, allow_commission_request=False))

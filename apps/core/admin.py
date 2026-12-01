@@ -91,6 +91,7 @@ class SiteSettingsAdmin(BaseModelAdmin, TabbedTranslationAdmin):
                     "contact_email",
                     "contact_address",
                     "contact_auto_reply_note",
+                    "commission_auto_reply_note",
                 )
             },
         ),

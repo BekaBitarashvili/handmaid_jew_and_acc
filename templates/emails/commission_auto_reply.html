@@ -1,0 +1,12 @@
+{% extends "emails/base.html" %}
+{% load i18n %}
+{% block preheader %}{% translate "Thank you — your request has arrived." %}{% endblock %}
+{% block heading %}{% blocktranslate with name=request.name %}Thank you, {{ name }}{% endblocktranslate %}{% endblock %}
+{% block body %}
+<p style="margin:0 0 12px;">{% translate "Thank you — your request has arrived." %}</p>
+{% if note %}<p style="margin:0 0 12px;">{{ note }}</p>{% endif %}
+{% if product_name %}<p style="margin:0 0 12px;">{% translate "Inspired by" %}: {{ product_name }} ({{ request.reference_sku }})</p>{% endif %}
+<p style="margin:24px 0 8px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#6e5c48;">{% translate "Your request" %}</p>
+<div style="margin:0 0 12px;padding:12px 16px;border-left:2px solid #6f5b4c;background-color:#efe5db;color:#2a1a0f;">{{ request.description|linebreaksbr }}</div>
+{% if request.budget_label %}<p style="margin:0 0 12px;">{% translate "Budget" %}: {{ request.budget_label }}</p>{% endif %}
+{% endblock %}

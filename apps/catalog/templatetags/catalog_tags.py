@@ -1,10 +1,9 @@
 """Storefront template helpers: responsive product pictures, prices, labels."""
 
-from urllib.parse import quote
+from urllib.parse import urlencode
 
 from django import template
-from django.urls import NoReverseMatch, reverse
-from django.utils.translation import gettext as _
+from django.urls import reverse
 
 from apps.catalog.images import picture, responsive
 from apps.catalog.models import Product
@@ -78,24 +77,12 @@ def availability(product: Product) -> str:
     return "unique" if product.is_unique else "in_stock"
 
 
-@register.simple_tag(takes_context=True)
-def commission_url(context, product: Product | None = None) -> str:
-    """Link for "Commission a similar piece".
-
-    The request form once it exists (Phase 2); until then an e-mail to the shop with
-    the SKU in the subject; an empty string when neither is available.
-    """
-    try:
-        url = reverse("pages:commission")
-        return f"{url}?product={product.sku}" if product else url
-    except NoReverseMatch:
-        pass
-    settings_obj = context.get("site_settings")
-    email = getattr(settings_obj, "contact_email", "")
-    if not email:
-        return ""
-    subject = (_("A piece like %(sku)s") % {"sku": product.sku}) if product else _("A custom piece")
-    return f"mailto:{email}?subject={quote(subject)}"
+@register.simple_tag
+def commission_url(product: Product | None = None) -> str:
+    """Link for "Commission a similar piece": the request form, starting from `product`
+    when given (SPEC §5 pages, Phase 2)."""
+    url = reverse("pages:commission")
+    return f"{url}?{urlencode({'product': product.sku})}" if product else url
 
 
 @register.simple_tag

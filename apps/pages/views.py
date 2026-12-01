@@ -21,8 +21,16 @@ from apps.core.ratelimit import limited, too_many
 from apps.core.seo import Seo, alternates, describe, simple_seo
 from apps.promotions.services import applies, running_sales
 
+from . import commission as commissions
 from .contact import receive
-from .forms import MESSAGE_MAX, ContactForm, new_stamp
+from .forms import (
+    DESCRIPTION_MAX,
+    MESSAGE_MAX,
+    PHOTO_ACCEPT,
+    CommissionForm,
+    ContactForm,
+    new_stamp,
+)
 from .models import HeroSlide, Page
 from .services import about_page, about_sections, faq_groups
 
@@ -136,6 +144,44 @@ def contact(request: HttpRequest) -> HttpResponse:
     if request.htmx:
         return render(request, "pages/_contact_form_partial.html", context)
     return render(request, "pages/contact.html", context)
+
+
+COMMISSION_WINDOW = 60 * 60  # settings.COMMISSION_RATE_LIMIT requests per IP per hour
+
+
+@require_http_methods(["GET", "POST"])
+def commission(request: HttpRequest) -> HttpResponse:
+    """“Commission a similar piece” (SPEC §5 pages): `?product=<SKU>` shows the piece it
+    starts from (only public pieces open to commissions). Same protection and HTMX /
+    no-JS behaviour as the contact form."""
+    posted = request.method == "POST"
+    sku = (request.POST if posted else request.GET).get("product", "")
+    product = commissions.reference_product(sku)
+    form = CommissionForm(request.POST, request.FILES) if posted else CommissionForm()
+    sent = not posted and request.GET.get("sent") == "1"
+    if posted and form.is_valid():
+        if limited(request, "commission", settings.COMMISSION_RATE_LIMIT, COMMISSION_WINDOW):
+            if not request.htmx:
+                return too_many(request)
+            form.add_error(None, _("Too many requests. Please wait a while and try again."))
+        else:
+            if not form.is_bot():  # a bot gets the same thank-you, but nothing is kept
+                commissions.receive(form.cleaned_data, product, get_language() or "ka")
+            if not request.htmx:
+                return redirect(f"{reverse('pages:commission')}?sent=1#commission-form")
+            sent = True
+    context = {
+        "form": form,
+        "sent": sent,
+        "product": product,
+        "stamp": request.POST.get("started") or new_stamp(),
+        "description_max": DESCRIPTION_MAX,
+        "photo_accept": PHOTO_ACCEPT,
+        "seo": simple_seo(request, "pages:commission", _("Commission a piece"), noindex=sent),
+    }
+    if request.htmx:
+        return render(request, "pages/_commission_form_partial.html", context)
+    return render(request, "pages/commission.html", context)
 
 
 def account(request: HttpRequest) -> HttpResponse:

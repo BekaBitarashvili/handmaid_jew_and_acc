@@ -1,0 +1,66 @@
+{% load i18n %}{% comment %}
+Commission form or, once sent, the thank-you note. HTMX swaps this block in place
+(multipart, the photos included); without JS it posts normally and comes back with ?sent=1.
+Context: form, sent, stamp, product, description_max, photo_accept.
+{% endcomment %}<div id="commission-form" class="mt-6">
+  {% if sent %}
+    <div class="border-l-2 border-clay-text bg-shell px-5 py-5 outline-none" role="status" tabindex="-1" x-data x-init="$el.focus()">
+      <p class="font-serif text-h3 text-espresso">{% translate "Thank you — your request has arrived." %}</p>
+      <p class="mt-2 text-cocoa">{% translate "We have also sent a copy to your email." %}</p>
+    </div>
+  {% else %}
+    <form method="post" action="{% url 'pages:commission' %}" enctype="multipart/form-data" novalidate
+          hx-post="{% url 'pages:commission' %}" hx-encoding="multipart/form-data" hx-target="#commission-form" hx-swap="outerHTML"
+          x-data="{ sending: false }" @submit="sending = true" @htmx:after-request="sending = false"
+          class="grid gap-5">
+      {% csrf_token %}
+      {% if form.errors %}
+        <div class="border-l-2 border-error bg-shell px-5 py-4 outline-none" role="alert" tabindex="-1" x-data x-init="$el.focus()">
+          <p class="font-medium text-error">{% if form.non_field_errors %}{{ form.non_field_errors|join:" " }}{% else %}{% translate "Please check the highlighted fields." %}{% endif %}</p>
+        </div>
+      {% endif %}
+      <input type="hidden" name="started" value="{{ stamp }}">
+      {% if product %}<input type="hidden" name="product" value="{{ product.sku }}">{% endif %}
+      <div class="hp-field" aria-hidden="true">
+        <label for="id_website">{% translate "Leave this field empty" %}</label>
+        <input id="id_website" type="text" name="website" tabindex="-1" autocomplete="off">
+      </div>
+      <div class="grid gap-5 sm:grid-cols-2">
+        {% include "components/field.html" with field=form.name autocomplete="name" %}
+        {% include "components/field.html" with field=form.email type="email" autocomplete="email" inputmode="email" %}
+        {% include "components/field.html" with field=form.phone type="tel" autocomplete="tel" inputmode="tel" optional=True class="sm:col-span-2" %}
+      </div>
+      {% include "components/field.html" with field=form.description type="textarea" rows=6 maxlength=description_max counter=True %}
+
+      <fieldset{% if form.budget.errors %} aria-invalid="true"{% endif %}>
+        <legend class="field-label">{{ form.budget.label }} <span class="text-taupe-text">({% translate "optional" %})</span></legend>
+        <div class="mt-2 grid gap-3 sm:grid-cols-2">
+          {% for choice in form.budget %}
+            <label class="choice-card">
+              <input type="radio" name="{{ form.budget.html_name }}" value="{{ choice.data.value }}" class="size-4 accent-espresso"
+                     {% if choice.data.selected %}checked{% endif %}>
+              <span class="flex-1 font-serif text-espresso">{{ choice.choice_label }}</span>
+            </label>
+          {% endfor %}
+        </div>
+        {% for error in form.budget.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </fieldset>
+
+      <div>
+        <label for="id_photos" class="field-label">{{ form.photos.label }} <span class="text-taupe-text">({% translate "optional" %})</span></label>
+        <input id="id_photos" type="file" name="photos" multiple accept="{{ photo_accept }}" class="file-input"
+               {% if form.photos.errors %}aria-invalid="true"{% endif %}
+               aria-describedby="id_photos-help{% if form.photos.errors %} id_photos-error{% endif %}">
+        <p id="id_photos-help" class="field-help">{{ form.photos.help_text }} {% translate "Only you and the atelier see them." %}</p>
+        {% for error in form.photos.errors %}<p id="id_photos-error" class="field-error">{{ error }}</p>{% endfor %}
+        {% if form.is_bound and not form.photos.errors and form.errors %}<p class="field-help">{% translate "If you chose photos, please choose them again." %}</p>{% endif %}
+      </div>
+
+      {% url 'pages:privacy' as privacy_url %}
+      <p class="text-small text-taupe-text">{% blocktranslate %}See our <a class="link" href="{{ privacy_url }}">privacy policy</a>.{% endblocktranslate %}</p>
+      <div>
+        <button type="submit" class="btn btn-primary w-full sm:w-auto" :disabled="sending">{% translate "Send request" %}</button>
+      </div>
+    </form>
+  {% endif %}
+</div>

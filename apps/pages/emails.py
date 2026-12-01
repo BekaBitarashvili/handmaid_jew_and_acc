@@ -1,5 +1,5 @@
-"""Contact emails: the auto-reply in the sender's language, the owner's notice in Georgian
-with Reply-To set to the customer (pressing "Reply" answers them directly)."""
+"""Contact and commission emails: the auto-reply in the sender's language, the owner's
+notice in Georgian with Reply-To set to the customer (pressing "Reply" answers them directly)."""
 
 import logging
 
@@ -11,7 +11,7 @@ from django.utils.translation import gettext as _
 from apps.core.emails import absolute, base_context, owner_address, send
 from apps.core.models import SiteSettings
 
-from .models import ContactMessage
+from .models import CommissionRequest, ContactMessage
 
 logger = logging.getLogger(__name__)
 
@@ -71,3 +71,59 @@ def _order_admin_url(message: ContactMessage) -> str:
         return absolute(reverse("admin:orders_order_change", args=[message.order_id]))
     except NoReverseMatch:
         return ""
+
+
+# --- Commission requests ---------------------------------------------------------
+
+
+def send_commission_emails(request: CommissionRequest) -> int:
+    """Auto-reply in the customer's language; the owner's notice in Georgian with Reply-To
+    = customer. The photos stay in the admin (never attached)."""
+    site = SiteSettings.load()
+    sent = 0
+    language = request.language if request.language in ("ka", "en") else "ka"
+    with translation.override(language):
+        context = {
+            **base_context(site, language),
+            "request": request,
+            "note": getattr(site, f"commission_auto_reply_note_{language}", "") or "",
+            "product_name": _product_name(request),
+        }
+        sent += send(
+            "commission_auto_reply",
+            _("We received your request"),
+            request.email,
+            context,
+            reply_to=site.contact_email,
+        )
+
+    owner = owner_address(site)
+    if not owner:
+        logger.warning("no owner email in Site settings; commission %s not sent", request.pk)
+        return sent
+    language = settings.LANGUAGE_CODE
+    with translation.override(language):
+        try:
+            admin_url = absolute(reverse("admin:pages_commissionrequest_change", args=[request.pk]))
+        except NoReverseMatch:
+            admin_url = ""
+        context = {
+            **base_context(site, language),
+            "request": request,
+            "product_name": _product_name(request),
+            "photo_count": request.photos.count(),
+            "admin_url": admin_url,
+        }
+        sent += send(
+            "owner_commission",
+            _("New commission request from %(name)s") % {"name": request.name},
+            owner,
+            context,
+            reply_to=request.email,
+        )
+    return sent
+
+
+def _product_name(request: CommissionRequest) -> str:
+    product = request.reference_product
+    return product.name if product else ""

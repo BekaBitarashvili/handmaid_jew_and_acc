@@ -1,0 +1,13 @@
+{% load i18n phones %}{% autoescape off %}{% blocktranslate with name=request.name %}Commission request from {{ name }}{% endblocktranslate %}
+
+{{ request.email }}{% if request.phone %} · {{ request.phone|phone }}{% endif %}
+{% if product_name %}{% translate "Inspired by" %}: {{ product_name }} ({{ request.reference_sku }})
+{% endif %}{% if request.budget_label %}{% translate "Budget" %}: {{ request.budget_label }}
+{% endif %}
+{{ request.description }}
+{% if photo_count %}
+{% blocktranslate count counter=photo_count %}{{ counter }} reference photo — open the request in the admin to see it.{% plural %}{{ counter }} reference photos — open the request in the admin to see them.{% endblocktranslate %}
+{% endif %}
+{% translate "Press Reply in your mail app to answer the customer directly." %}
+{% if admin_url %}{{ admin_url }}{% endif %}
+{% endautoescape %}

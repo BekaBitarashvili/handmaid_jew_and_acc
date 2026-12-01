@@ -28,3 +28,12 @@ def generate_section_renditions(section_id: int) -> int:
         responsive(section.image, (4, 5))
     admin_thumb(section.image)
     return 1
+
+
+@db_task(retries=3, retry_delay=60)
+def send_commission_emails(request_id: int) -> int:
+    from .emails import send_commission_emails as send
+    from .models import CommissionRequest
+
+    request = CommissionRequest.objects.filter(pk=request_id).first()
+    return send(request) if request else 0

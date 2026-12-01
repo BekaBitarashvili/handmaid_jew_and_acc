@@ -1,0 +1,13 @@
+{% extends "emails/base.html" %}
+{% load i18n phones %}
+{% block preheader %}{{ request.description|truncatechars:90 }}{% endblock %}
+{% block heading %}{% blocktranslate with name=request.name %}Commission request from {{ name }}{% endblocktranslate %}{% endblock %}
+{% block body %}
+<p style="margin:0 0 4px;"><a href="mailto:{{ request.email }}" style="color:#2a1a0f;">{{ request.email }}</a>{% if request.phone %} &middot; <a href="tel:{{ request.phone }}" style="color:#2a1a0f;">{{ request.phone|phone }}</a>{% endif %}</p>
+{% if product_name %}<p style="margin:0 0 4px;">{% translate "Inspired by" %}: {{ product_name }} ({{ request.reference_sku }})</p>{% endif %}
+{% if request.budget_label %}<p style="margin:0 0 4px;">{% translate "Budget" %}: {{ request.budget_label }}</p>{% endif %}
+<div style="margin:16px 0;padding:12px 16px;border-left:2px solid #6f5b4c;background-color:#efe5db;color:#2a1a0f;">{{ request.description|linebreaksbr }}</div>
+{% if photo_count %}<p style="margin:0 0 12px;">{% blocktranslate count counter=photo_count %}{{ counter }} reference photo — open the request in the admin to see it.{% plural %}{{ counter }} reference photos — open the request in the admin to see them.{% endblocktranslate %}</p>{% endif %}
+<p style="margin:0 0 12px;color:#6e5c48;">{% translate "Press Reply in your mail app to answer the customer directly." %}</p>
+{% if admin_url %}{% translate "Open in the admin" as label %}{% include "emails/_button.html" with url=admin_url label=label %}{% endif %}
+{% endblock %}

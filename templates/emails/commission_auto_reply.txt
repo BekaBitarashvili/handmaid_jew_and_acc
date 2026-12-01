@@ -1,0 +1,15 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate with name=request.name %}Thank you, {{ name }}{% endblocktranslate %}
+
+{% translate "Thank you — your request has arrived." %}
+{% if note %}
+{{ note }}
+{% endif %}{% if product_name %}
+{% translate "Inspired by" %}: {{ product_name }} ({{ request.reference_sku }})
+{% endif %}
+{% translate "Your request" %}:
+{{ request.description }}
+{% if request.budget_label %}
+{% translate "Budget" %}: {{ request.budget_label }}
+{% endif %}
+{{ brand }} · {{ home_url }}
+{% endautoescape %}

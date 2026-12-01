@@ -82,7 +82,10 @@ class GroupAdmin(DjangoGroupAdmin, BaseModelAdmin):
 @admin.register(SiteSettings)
 class SiteSettingsAdmin(BaseModelAdmin, TabbedTranslationAdmin):
     fieldsets = (
-        (_("Brand"), {"fields": ("brand_name", "logo", "intro_text", "announcement_bar")}),
+        (
+            _("Brand"),
+            {"fields": ("brand_name", "logo", "og_image", "intro_text", "announcement_bar")},
+        ),
         (
             _("Contact"),
             {

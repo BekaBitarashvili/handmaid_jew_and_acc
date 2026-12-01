@@ -27,6 +27,9 @@ class Seo:
     noindex: bool = False
     og_type: str = "website"
     og_image: str = ""
+    og_image_alt: str = ""
+    og_image_width: int = 0
+    og_image_height: int = 0
     json_ld: list[dict] = field(default_factory=list)
 
 
@@ -94,3 +97,78 @@ def simple_seo(
         alternates=alternates(request, lambda: reverse(name, kwargs=kwargs or None)),
         noindex=noindex,
     )
+
+
+OG_SIZE = (1200, 630)
+OG_CACHE_SECONDS = 60 * 60 * 24
+
+
+def default_og_image(request: HttpRequest) -> dict | None:
+    """The image for pages without their own (SPEC §12): Site settings' photo for shared
+    links, else the first hero slide; cropped to 1200×630 JPEG (the most widely read
+    format). Cached per source file (a new upload gets a new name)."""
+    from django.core.cache import cache
+    from easy_thumbnails.files import get_thumbnailer
+
+    from apps.core.models import SiteSettings
+    from apps.pages.models import HeroSlide
+
+    site = SiteSettings.load()
+    source, alt = site.og_image, site.brand_name
+    if not source:
+        slide = HeroSlide.objects.filter(is_active=True).first()
+        if slide is None:
+            return None
+        source, alt = slide.image, slide.title
+    key = f"og-default:v1:{source.name}"
+    data = cache.get(key)
+    if data is None:
+        thumbnailer = get_thumbnailer(source)
+        thumbnailer.thumbnail_extension = "jpg"
+        thumbnailer.thumbnail_quality = 85
+        thumb = thumbnailer.get_thumbnail({"size": OG_SIZE, "crop": True, "upscale": True})
+        data = {"url": thumb.url, "width": thumb.width, "height": thumb.height}
+        cache.set(key, data, OG_CACHE_SECONDS)
+    return {**data, "url": request.build_absolute_uri(data["url"]), "alt": alt}
+
+
+def site_json_ld(request: HttpRequest) -> list[dict]:
+    """Organization + WebSite for the home page (SPEC §12): name, logo, social profiles,
+    contact. (Google retired the sitelinks search box in 2024, so no SearchAction.)"""
+    from apps.core.models import SiteSettings
+
+    site = SiteSettings.load()
+    home = request.build_absolute_uri("/")
+    organization = {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": site.brand_name,
+        "url": home,
+    }
+    if site.logo:
+        organization["logo"] = request.build_absolute_uri(site.logo.url)
+    profiles = [
+        url
+        for url in (site.instagram_url, site.facebook_url, site.pinterest_url, site.tiktok_url)
+        if url
+    ]
+    if profiles:
+        organization["sameAs"] = profiles
+    contact = {
+        k: v for k, v in (("email", site.contact_email), ("telephone", site.contact_phone)) if v
+    }
+    if contact:
+        organization["contactPoint"] = {
+            "@type": "ContactPoint",
+            "contactType": "customer service",
+            "availableLanguage": ["Georgian", "English"],
+            **contact,
+        }
+    website = {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": site.brand_name,
+        "url": home,
+        "inLanguage": ["ka", "en"],
+    }
+    return [organization, website]

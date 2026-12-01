@@ -9,10 +9,13 @@
 <meta property="og:title" content="{{ seo.title }}">
 {% if seo.description %}<meta property="og:description" content="{{ seo.description }}">{% endif %}
 {% if seo.canonical %}<meta property="og:url" content="{{ seo.canonical }}">{% endif %}
-{% if seo.og_image %}<meta property="og:image" content="{{ seo.og_image }}">{% endif %}
+{% if og_image %}<meta property="og:image" content="{{ og_image.url }}">
+{% if og_image.width %}<meta property="og:image:width" content="{{ og_image.width }}">
+<meta property="og:image:height" content="{{ og_image.height }}">{% endif %}
+{% if og_image.alt %}<meta property="og:image:alt" content="{{ og_image.alt }}">{% endif %}{% endif %}
 <meta property="og:locale" content="{{ og_locale }}">{% for locale in og_alternate_locales %}
 <meta property="og:locale:alternate" content="{{ locale }}">{% endfor %}
-<meta name="twitter:card" content="{% if seo.og_image %}summary_large_image{% else %}summary{% endif %}">
+<meta name="twitter:card" content="{% if og_image %}summary_large_image{% else %}summary{% endif %}">
 {% endif %}
 {% for block in json_ld_blocks %}<script type="application/ld+json"{% if nonce %} nonce="{{ nonce }}"{% endif %}>{{ block }}</script>
 {% endfor %}

@@ -18,7 +18,7 @@ from apps.catalog.queries import (
 from apps.core.cookies import site_cookies
 from apps.core.models import SiteSettings
 from apps.core.ratelimit import limited, too_many
-from apps.core.seo import Seo, alternates, describe, simple_seo
+from apps.core.seo import Seo, alternates, describe, simple_seo, site_json_ld
 from apps.promotions.services import applies, running_sales
 
 from . import commission as commissions
@@ -57,14 +57,7 @@ def home(request: HttpRequest) -> HttpResponse:
         ),
         canonical=request.build_absolute_uri(reverse("pages:home")),
         alternates=alternates(request, lambda: reverse("pages:home")),
-        json_ld=[
-            {
-                "@context": "https://schema.org",
-                "@type": "Organization",
-                "name": brand,
-                "url": request.build_absolute_uri("/"),
-            }
-        ],
+        json_ld=site_json_ld(request),
     )
     return render(
         request,

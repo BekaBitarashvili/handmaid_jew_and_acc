@@ -2,10 +2,12 @@ from django.conf import settings
 from django.conf.urls.i18n import i18n_patterns
 from django.conf.urls.static import static
 from django.contrib import admin
+from django.contrib.sitemaps import views as sitemap_views
 from django.urls import include, path
 
 from apps.core import admin_2fa
-from apps.core.views import apple_touch_icon, favicon_ico, healthz
+from apps.core.sitemaps import SITEMAPS
+from apps.core.views import apple_touch_icon, favicon_ico, healthz, robots_txt
 from apps.payments.urls import api_urlpatterns as payment_api_urls
 
 # Two-step sign-in setup for staff (apps/core/admin_2fa.py), next to the admin.
@@ -17,6 +19,19 @@ admin_2fa_urls = [
 # Language-neutral URLs.
 urlpatterns = [
     path("healthz/", healthz, name="healthz"),
+    path("robots.txt", robots_txt, name="robots_txt"),
+    path(
+        "sitemap.xml",
+        sitemap_views.index,
+        {"sitemaps": SITEMAPS, "sitemap_url_name": "sitemap_section"},
+        name="sitemap",
+    ),
+    path(
+        "sitemap-<section>.xml",
+        sitemap_views.sitemap,
+        {"sitemaps": SITEMAPS},
+        name="sitemap_section",
+    ),
     path("favicon.ico", favicon_ico),
     path("apple-touch-icon.png", apple_touch_icon),
     path("i18n/", include("django.conf.urls.i18n")),  # POST /i18n/setlang/

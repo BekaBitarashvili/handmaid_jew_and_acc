@@ -39,6 +39,41 @@ def healthz(request: HttpRequest) -> JsonResponse:
     return JsonResponse({"status": "ok"})
 
 
+# Pages with no search value and private token URLs (SPEC §12). Pages that are merely
+# noindex stay crawlable, so search engines can see their noindex.
+ROBOTS_DISALLOWED = (
+    ("cart:detail", {}),
+    ("orders:checkout", {}),
+    ("wishlist:shared", {"token": "x"}),
+    ("orders:detail", {"token": "00000000-0000-0000-0000-000000000000"}),
+)
+
+
+@require_GET
+def robots_txt(request: HttpRequest) -> HttpResponse:
+    """robots.txt: the sitemap, and the cart / checkout / order and payment pages kept out.
+    The admin path is deliberately not listed (that would publish it)."""
+    from django.utils import translation
+
+    from .seo import LANGUAGES
+
+    lines = ["User-agent: *"]
+    for lang in LANGUAGES:
+        with translation.override(lang):
+            for name, kwargs in ROBOTS_DISALLOWED:
+                path = reverse(name, kwargs=kwargs or None)
+                if kwargs:  # token URLs: block the whole folder
+                    path = path.rstrip("/").rsplit("/", 1)[0] + "/"
+                lines.append(f"Disallow: {path}")
+            lines.append(f"Disallow: /{lang}/payments/")
+    lines.append("Disallow: /payments/")
+    lines.append(f"Sitemap: {request.build_absolute_uri(reverse('sitemap'))}")
+    body = "\n".join(lines) + "\n"
+    response = HttpResponse(body, content_type="text/plain; charset=utf-8")
+    response["Cache-Control"] = "public, max-age=86400"
+    return response
+
+
 def _static_redirect(path: str):
     """Browsers and iOS request some icons at the site root; point them at static files.
 

@@ -17,6 +17,16 @@ class SiteSettings(models.Model):
         help_text=_("Optional. The brand name is shown as text when no logo is set."),
     )
 
+    og_image = models.ImageField(
+        _("photo for shared links"),
+        upload_to="site/",
+        blank=True,
+        help_text=_(
+            "Shown when a page without its own photo is shared on Facebook, Messenger, "
+            "WhatsApp… Cropped to 1200×630. Empty = the first hero slide."
+        ),
+    )
+
     contact_phone = models.CharField(_("contact phone"), max_length=32, blank=True)
     contact_email = models.EmailField(_("contact email"), blank=True)
     contact_address = models.CharField(_("contact address"), max_length=255, blank=True)

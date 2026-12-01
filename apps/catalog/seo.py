@@ -89,6 +89,7 @@ def product_seo(request: HttpRequest, product: Product, images: list[ProductImag
         og_type="product",
         # Open Graph: the processed JPEG original — the most widely supported format.
         og_image=request.build_absolute_uri(images[0].image.url) if images else "",
+        og_image_alt=images[0].alt if images else "",
         json_ld=[data, breadcrumbs(request, crumbs)],
     )
 

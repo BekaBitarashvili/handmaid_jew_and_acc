@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 22:11+0400\n"
+"POT-Creation-Date: 2026-12-02 00:04+0400\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -47,7 +47,7 @@ msgstr "კალათაში არსებული ერთ-ერთი
 
 #: apps/cart/services.py apps/catalog/models.py
 #: templates/catalog/product_detail.html templates/core/styleguide.html
-#: templates/wishlist/_card.html
+#: templates/pages/commission.html templates/wishlist/_card.html
 msgid "Sold"
 msgstr "გაყიდულია"
 
@@ -132,7 +132,7 @@ msgstr "ფოტო"
 msgid "photos — drag to reorder; the first is the main photo"
 msgstr "ფოტოები — თანმიმდევრობის შესაცვლელად გადაათრიეთ; პირველი ფოტო მთავარია"
 
-#: apps/catalog/admin.py
+#: apps/catalog/admin.py apps/pages/admin.py
 msgid "preview"
 msgstr "გადახედვა"
 
@@ -169,8 +169,8 @@ msgid "product"
 msgstr "პროდუქტი"
 
 #: apps/catalog/admin.py apps/catalog/models.py apps/orders/admin_orders.py
-#: apps/orders/models.py apps/pages/admin.py apps/payments/models.py
-#: apps/promotions/admin.py
+#: apps/orders/models.py apps/pages/admin.py apps/pages/models.py
+#: apps/payments/models.py apps/promotions/admin.py
 msgid "status"
 msgstr "სტატუსი"
 
@@ -178,12 +178,12 @@ msgstr "სტატუსი"
 msgid "available"
 msgstr "ხელმისაწვდომი"
 
-#: apps/catalog/admin.py
+#: apps/catalog/admin.py apps/pages/admin.py
 #, python-format
 msgid "“%(name)s” is not a readable image and was skipped."
 msgstr "„%(name)s“ არ არის წაკითხვადი სურათი და გამოტოვებულია."
 
-#: apps/catalog/admin.py
+#: apps/catalog/admin.py apps/pages/admin.py
 #, python-format
 msgid "A photo is %(w)s×%(h)s px — below the recommended 2000px; it may look soft on large screens."
 msgstr "ფოტოს ზომაა %(w)s×%(h)s px — რეკომენდებულ 2000px-ზე ნაკლები; დიდ ეკრანზე შეიძლება ბუნდოვნად გამოჩნდეს."
@@ -263,7 +263,7 @@ msgstr "URL-ის ნაწილი (slug)"
 msgid "Filled in automatically from the name when left empty."
 msgstr "თუ ცარიელს დატოვებთ, ავტომატურად შეივსება დასახელებიდან."
 
-#: apps/catalog/models.py
+#: apps/catalog/models.py apps/pages/admin.py apps/pages/models.py
 msgid "description"
 msgstr "აღწერა"
 
@@ -536,7 +536,7 @@ msgstr "ნაგულისხმევი"
 msgid "variants"
 msgstr "ვარიანტები"
 
-#: apps/catalog/models.py
+#: apps/catalog/models.py apps/pages/models.py
 msgid "description for screen readers"
 msgstr "აღწერა ეკრანის წამკითხველისთვის"
 
@@ -589,15 +589,6 @@ msgstr "დაამატეთ მინიმუმ ერთი ფოტო
 #: apps/catalog/services/products.py
 msgid "Every photo needs a Georgian description for screen readers."
 msgstr "ყველა ფოტოს სჭირდება ქართული აღწერა ეკრანის წამკითხველისთვის."
-
-#: apps/catalog/templatetags/catalog_tags.py
-#, python-format
-msgid "A piece like %(sku)s"
-msgstr "%(sku)s-ის მსგავსი ნივთი"
-
-#: apps/catalog/templatetags/catalog_tags.py
-msgid "A custom piece"
-msgstr "ინდივიდუალური შეკვეთა"
 
 #: apps/catalog/views.py
 msgctxt "page title"
@@ -757,6 +748,14 @@ msgid "Optional. The brand name is shown as text when no logo is set."
 msgstr "არასავალდებულო. თუ ლოგო არ არის ატვირთული, ბრენდის სახელი ტექსტად გამოჩნდება."
 
 #: apps/core/models.py
+msgid "photo for shared links"
+msgstr "ფოტო გაზიარებული ბმულებისთვის"
+
+#: apps/core/models.py
+msgid "Shown when a page without its own photo is shared on Facebook, Messenger, WhatsApp… Cropped to 1200×630. Empty = the first hero slide."
+msgstr "ჩანს, როცა საკუთარი ფოტოს არმქონე გვერდს Facebook-ზე, Messenger-ში, WhatsApp-ში… აზიარებენ. იჭრება 1200×630-ზე. ცარიელი = მთავარი სლაიდერის პირველი ფოტო."
+
+#: apps/core/models.py
 msgid "contact phone"
 msgstr "საკონტაქტო ტელეფონი"
 
@@ -841,6 +840,14 @@ msgid "Optional. Added to the automatic reply a customer gets after writing thro
 msgstr "არასავალდებულო. ემატება ავტომატურ პასუხს, რომელსაც მომხმარებელი საკონტაქტო ფორმით მოწერის შემდეგ იღებს (მაგალითად, როდის პასუხობთ ჩვეულებრივ). ცარიელი = დამატებითი სტრიქონის გარეშე."
 
 #: apps/core/models.py
+msgid "extra line in the commission auto-reply"
+msgstr "დამატებითი სტრიქონი შეკვეთის მოთხოვნის ავტოპასუხში"
+
+#: apps/core/models.py
+msgid "Optional. Added to the automatic reply a customer gets after sending a commission request. Empty = no extra line."
+msgstr "არასავალდებულო. ემატება ავტომატურ პასუხს, რომელსაც მომხმარებელი ნივთის შეკვეთის მოთხოვნის გაგზავნის შემდეგ იღებს. ცარიელი = დამატებითი სტრიქონის გარეშე."
+
+#: apps/core/models.py
 msgid "maintenance mode"
 msgstr "ტექნიკური სამუშაოების რეჟიმი"
 
@@ -888,8 +895,8 @@ msgstr "სიახლეები"
 msgid "Sale"
 msgstr "ფასდაკლება"
 
-#: apps/core/templatetags/navigation.py apps/pages/views.py
-#: templates/pages/about.html
+#: apps/core/templatetags/navigation.py apps/pages/models.py
+#: apps/pages/views.py
 msgid "About"
 msgstr "ჩვენ შესახებ"
 
@@ -1345,7 +1352,8 @@ msgstr "თბილისი"
 msgid "Awaiting payment"
 msgstr "ელოდება გადახდას"
 
-#: apps/orders/models.py apps/pages/admin.py templates/core/styleguide.html
+#: apps/orders/models.py apps/pages/admin.py apps/pages/models.py
+#: templates/core/styleguide.html
 msgid "New"
 msgstr "ახალი"
 
@@ -1508,11 +1516,11 @@ msgstr "შენიშვნა მყიდველისთვის"
 msgid "Shown on the order page and in the shipped email, e.g. a delivery time."
 msgstr "ჩანს შეკვეთის გვერდზე და გაგზავნის შეტყობინებაში, მაგ. მიწოდების დრო."
 
-#: apps/orders/models.py
+#: apps/orders/models.py apps/pages/models.py
 msgid "internal notes"
 msgstr "შიდა შენიშვნები"
 
-#: apps/orders/models.py
+#: apps/orders/models.py apps/pages/models.py
 msgid "Only you see these."
 msgstr "ამას მხოლოდ თქვენ ხედავთ."
 
@@ -1641,6 +1649,22 @@ msgid "Buttons"
 msgstr "ღილაკები"
 
 #: apps/pages/admin.py
+msgid "Only one full-width photo per page."
+msgstr "გვერდზე მხოლოდ ერთი სრული სიგანის ფოტო შეიძლება."
+
+#: apps/pages/admin.py apps/pages/models.py
+msgid "section"
+msgstr "სექცია"
+
+#: apps/pages/admin.py
+msgid "sections — drag to reorder"
+msgstr "სექციები — თანმიმდევრობის შესაცვლელად გადაათრიეთ"
+
+#: apps/pages/admin.py
+msgid "The intro under the title. The story itself goes into the sections."
+msgstr "შესავალი სათაურის ქვეშ. თავად ისტორია სექციებში იწერება."
+
+#: apps/pages/admin.py
 msgid "Georgian text"
 msgstr "ქართული ტექსტი"
 
@@ -1701,6 +1725,39 @@ msgstr "პასუხი:"
 msgid "not found"
 msgstr "ვერ მოიძებნა"
 
+#: apps/pages/admin.py apps/pages/models.py
+msgid "Accepted"
+msgstr "მიღებული"
+
+#: apps/pages/admin.py apps/pages/models.py
+msgid "Declined"
+msgstr "უარყოფილი"
+
+#: apps/pages/admin.py
+msgid "All requests"
+msgstr "ყველა მოთხოვნა"
+
+#: apps/pages/admin.py
+msgid "Open"
+msgstr "ღია"
+
+#: apps/pages/admin.py apps/pages/models.py
+msgid "reference piece"
+msgstr "ნიმუში"
+
+#: apps/pages/admin.py apps/pages/models.py
+msgid "reference photos"
+msgstr "ნიმუშის ფოტოები"
+
+#: apps/pages/admin.py
+#, python-format
+msgid "Reference photo %(number)s"
+msgstr "ნიმუშის ფოტო %(number)s"
+
+#: apps/pages/admin.py
+msgid "Re: your commission request"
+msgstr "Re: თქვენი შეკვეთის მოთხოვნა"
+
 #: apps/pages/apps.py config/settings/base.py
 msgid "Pages"
 msgstr "გვერდები"
@@ -1713,6 +1770,15 @@ msgstr "თქვენი შეტყობინება მივიღე�
 #, python-format
 msgid "New message from %(name)s"
 msgstr "ახალი შეტყობინება: %(name)s"
+
+#: apps/pages/emails.py
+msgid "We received your request"
+msgstr "თქვენი მოთხოვნა მივიღეთ"
+
+#: apps/pages/emails.py
+#, python-format
+msgid "New commission request from %(name)s"
+msgstr "ახალი შეკვეთის მოთხოვნა: %(name)s"
 
 #: apps/pages/forms.py templates/pages/legal.html
 msgid "Name"
@@ -1733,6 +1799,43 @@ msgstr "შეტყობინება"
 #: apps/pages/forms.py
 msgid "Order numbers look like 26-1001."
 msgstr "შეკვეთის ნომერი ასე გამოიყურება: 26-1001."
+
+#: apps/pages/forms.py
+#, python-format
+msgid "Up to %(count)s photos, please."
+msgstr "გთხოვთ, არაუმეტეს %(count)s ფოტოსი."
+
+#: apps/pages/forms.py
+#, python-format
+msgid "“%(name)s” is larger than %(size)s."
+msgstr "„%(name)s“ %(size)s-ზე დიდია."
+
+#: apps/pages/forms.py
+#, python-format
+msgid "“%(name)s” is not a JPEG, PNG or WebP photo."
+msgstr "„%(name)s“ არ არის JPEG, PNG ან WebP ფოტო."
+
+#: apps/pages/forms.py
+msgid "What would you like?"
+msgstr "რა გსურთ?"
+
+#: apps/pages/forms.py
+msgid "Stones, colours, length, the occasion — anything that helps."
+msgstr "ქვები, ფერები, სიგრძე, შემთხვევა — ყველაფერი, რაც დაგვეხმარება."
+
+#: apps/pages/forms.py templates/emails/commission_auto_reply.html
+#: templates/emails/commission_auto_reply.txt
+#: templates/emails/owner_commission.html templates/emails/owner_commission.txt
+msgid "Budget"
+msgstr "ბიუჯეტი"
+
+#: apps/pages/forms.py
+msgid "Reference photos"
+msgstr "ნიმუშის ფოტოები"
+
+#: apps/pages/forms.py
+msgid "Up to 3 photos (JPEG, PNG or WebP), up to 10 MB each."
+msgstr "არაუმეტეს 3 ფოტოსი (JPEG, PNG ან WebP), თითო 10 MB-მდე."
 
 #: apps/pages/models.py
 msgid "A shop path such as /shop/new/ (the language is added automatically) or a full https:// address."
@@ -1831,6 +1934,54 @@ msgid "pages"
 msgstr "გვერდები"
 
 #: apps/pages/models.py
+msgid "Photo left, text right"
+msgstr "ფოტო მარცხნივ, ტექსტი მარჯვნივ"
+
+#: apps/pages/models.py
+msgid "Text left, photo right"
+msgstr "ტექსტი მარცხნივ, ფოტო მარჯვნივ"
+
+#: apps/pages/models.py
+msgid "Full-width photo"
+msgstr "სრული სიგანის ფოტო"
+
+#: apps/pages/models.py
+msgid "Text only"
+msgstr "მხოლოდ ტექსტი"
+
+#: apps/pages/models.py
+msgid "layout"
+msgstr "განლაგება"
+
+#: apps/pages/models.py
+msgid "Location data and other photo details are removed on upload. At least 2000px on the long side."
+msgstr "ატვირთვისას მდებარეობა და ფოტოს სხვა მონაცემები იშლება. გრძელ მხარეს მინიმუმ 2000px."
+
+#: apps/pages/models.py
+msgid "What the photo shows. Required in Georgian when there is a photo."
+msgstr "რას აჩვენებს ფოტო. ფოტოს არსებობისას ქართულად სავალდებულოა."
+
+#: apps/pages/models.py
+msgid "heading"
+msgstr "სათაური"
+
+#: apps/pages/models.py
+msgid "sections"
+msgstr "სექციები"
+
+#: apps/pages/models.py
+msgid "This layout needs a photo."
+msgstr "ამ განლაგებას ფოტო სჭირდება."
+
+#: apps/pages/models.py
+msgid "Describe the photo in Georgian."
+msgstr "აღწერეთ ფოტო ქართულად."
+
+#: apps/pages/models.py
+msgid "A text-only section needs a heading or text."
+msgstr "მხოლოდ ტექსტიან სექციას სათაური ან ტექსტი სჭირდება."
+
+#: apps/pages/models.py
 msgid "FAQ group"
 msgstr "კითხვების ჯგუფი"
 
@@ -1867,9 +2018,58 @@ msgstr "საკონტაქტო შეტყობინება"
 msgid "contact messages"
 msgstr "საკონტაქტო შეტყობინებები"
 
+#: apps/pages/models.py
+msgid "label"
+msgstr "წარწერა"
+
+#: apps/pages/models.py
+msgid "budget range"
+msgstr "ბიუჯეტის დიაპაზონი"
+
+#: apps/pages/models.py
+msgid "budget ranges"
+msgstr "ბიუჯეტის დიაპაზონები"
+
+#: apps/pages/models.py
+msgid "In talks"
+msgstr "მიმდინარეობს საუბარი"
+
+#: apps/pages/models.py
+msgid "reference code"
+msgstr "ნიმუშის კოდი"
+
+#: apps/pages/models.py
+msgid "budget"
+msgstr "ბიუჯეტი"
+
+#: apps/pages/models.py
+msgid "commission request"
+msgstr "შეკვეთის მოთხოვნა"
+
+#: apps/pages/models.py
+msgid "commission requests"
+msgstr "შეკვეთის მოთხოვნები"
+
+#: apps/pages/models.py
+msgid "request"
+msgstr "მოთხოვნა"
+
+#: apps/pages/models.py
+msgid "reference photo"
+msgstr "ნიმუშის ფოტო"
+
 #: apps/pages/views.py
 msgid "Too many messages. Please wait a while and try again."
 msgstr "ძალიან ბევრი შეტყობინება. გთხოვთ, ცოტა ხანს მოიცადოთ და სცადოთ თავიდან."
+
+#: apps/pages/views.py
+msgid "Too many requests. Please wait a while and try again."
+msgstr "ძალიან ბევრი მოთხოვნა. გთხოვთ, ცოტა ხანს მოიცადოთ და სცადოთ თავიდან."
+
+#: apps/pages/views.py templates/pages/about.html
+#: templates/pages/commission.html
+msgid "Commission a piece"
+msgstr "ნივთის შეკვეთა"
 
 #: apps/pages/views.py templates/components/header.html
 #: templates/pages/account.html
@@ -2080,12 +2280,20 @@ msgid "Hero slides"
 msgstr "მთავარი ბანერი"
 
 #: config/settings/base.py
-msgid "Legal pages"
-msgstr "სამართლებრივი გვერდები"
+msgid "Budget ranges"
+msgstr "ბიუჯეტის დიაპაზონები"
+
+#: config/settings/base.py
+msgid "About and legal pages"
+msgstr "„ჩვენ შესახებ“ და იურიდიული გვერდები"
 
 #: config/settings/base.py
 msgid "Contact messages"
 msgstr "საკონტაქტო შეტყობინებები"
+
+#: config/settings/base.py
+msgid "Commission requests"
+msgstr "შეკვეთის მოთხოვნები"
 
 #: config/settings/base.py
 msgid "Delivery options"
@@ -2732,6 +2940,7 @@ msgid "Tap ♡ on a piece you love to keep it here."
 msgstr "შეეხეთ ♡-ს მოწონებულ ნივთზე და ის აქ შეინახება."
 
 #: templates/components/field.html
+#: templates/pages/_commission_form_partial.html
 msgid "optional"
 msgstr "არასავალდებულო"
 
@@ -2865,6 +3074,32 @@ msgstr "თუ კითხვები გაქვთ, უბრალოდ �
 msgid "View your order"
 msgstr "შეკვეთის ნახვა"
 
+#: templates/emails/commission_auto_reply.html
+#: templates/emails/commission_auto_reply.txt
+#: templates/pages/_commission_form_partial.html
+msgid "Thank you — your request has arrived."
+msgstr "გმადლობთ — თქვენი მოთხოვნა მივიღეთ."
+
+#: templates/emails/commission_auto_reply.html
+#: templates/emails/commission_auto_reply.txt
+#: templates/emails/contact_auto_reply.html
+#: templates/emails/contact_auto_reply.txt
+#, python-format
+msgid "Thank you, %(name)s"
+msgstr "გმადლობთ, %(name)s"
+
+#: templates/emails/commission_auto_reply.html
+#: templates/emails/commission_auto_reply.txt
+#: templates/emails/owner_commission.html templates/emails/owner_commission.txt
+#: templates/pages/commission.html
+msgid "Inspired by"
+msgstr "შთაგონების წყარო"
+
+#: templates/emails/commission_auto_reply.html
+#: templates/emails/commission_auto_reply.txt templates/pages/commission.html
+msgid "Your request"
+msgstr "თქვენი მოთხოვნა"
+
 #: templates/emails/confirmation.html
 #, python-format
 msgid "Order %(number)s is confirmed."
@@ -2887,12 +3122,6 @@ msgstr "კითხვები გაქვთ? უბრალოდ უპ�
 #: templates/emails/contact_auto_reply.txt
 msgid "Thank you for writing. Your message has arrived."
 msgstr "გმადლობთ, რომ მოგვწერეთ. თქვენი შეტყობინება მივიღეთ."
-
-#: templates/emails/contact_auto_reply.html
-#: templates/emails/contact_auto_reply.txt
-#, python-format
-msgid "Thank you, %(name)s"
-msgstr "გმადლობთ, %(name)s"
 
 #: templates/emails/contact_auto_reply.html
 #: templates/emails/contact_auto_reply.txt
@@ -2922,13 +3151,31 @@ msgid "Order %(number)s needs attention"
 msgstr "შეკვეთა %(number)s საჭიროებს ყურადღებას"
 
 #: templates/emails/owner_attention.html templates/emails/owner_cancelled.html
-#: templates/emails/owner_contact.html templates/emails/owner_new_order.html
+#: templates/emails/owner_commission.html templates/emails/owner_contact.html
+#: templates/emails/owner_new_order.html
 msgid "Open in the admin"
 msgstr "ადმინში გახსნა"
 
 #: templates/emails/owner_cancelled.html templates/emails/owner_cancelled.txt
 msgid "Remember to refund the payment in the bank's merchant portal, then mark the order as refunded."
 msgstr "არ დაგავიწყდეთ თანხის დაბრუნება ბანკის მერჩანტ-პორტალში, შემდეგ კი შეკვეთის მონიშვნა დაბრუნებულად."
+
+#: templates/emails/owner_commission.html templates/emails/owner_commission.txt
+#, python-format
+msgid "Commission request from %(name)s"
+msgstr "შეკვეთის მოთხოვნა: %(name)s"
+
+#: templates/emails/owner_commission.html templates/emails/owner_commission.txt
+#, python-format
+msgid "%(counter)s reference photo — open the request in the admin to see it."
+msgid_plural "%(counter)s reference photos — open the request in the admin to see them."
+msgstr[0] "ნიმუშის %(counter)s ფოტო — სანახავად გახსენით მოთხოვნა მართვის პანელში."
+msgstr[1] "ნიმუშის %(counter)s ფოტო — სანახავად გახსენით მოთხოვნა მართვის პანელში."
+
+#: templates/emails/owner_commission.html templates/emails/owner_commission.txt
+#: templates/emails/owner_contact.html templates/emails/owner_contact.txt
+msgid "Press Reply in your mail app to answer the customer directly."
+msgstr "მომხმარებელს პირდაპირ რომ უპასუხოთ, ფოსტის აპში დააჭირეთ „პასუხს“."
 
 #: templates/emails/owner_contact.html templates/emails/owner_contact.txt
 #, python-format
@@ -2939,10 +3186,6 @@ msgstr "შეტყობინება: %(name)s"
 #: templates/payments/fake_bank.html
 msgid "Order"
 msgstr "შეკვეთა"
-
-#: templates/emails/owner_contact.html templates/emails/owner_contact.txt
-msgid "Press Reply in your mail app to answer the customer directly."
-msgstr "მომხმარებელს პირდაპირ რომ უპასუხოთ, ფოსტის აპში დააჭირეთ „პასუხს“."
 
 #: templates/emails/owner_new_order.html templates/emails/owner_new_order.txt
 #, python-format
@@ -3109,7 +3352,8 @@ msgstr "კითხვები?"
 msgid "Reply to your confirmation email or write to us — mention your order number."
 msgstr "უპასუხეთ დადასტურების წერილს ან მოგვწერეთ — მიუთითეთ შეკვეთის ნომერი."
 
-#: templates/orders/checkout.html templates/pages/_contact_form_partial.html
+#: templates/orders/checkout.html templates/pages/_commission_form_partial.html
+#: templates/pages/_contact_form_partial.html
 msgid "Please check the highlighted fields."
 msgstr "გთხოვთ, გადაამოწმოთ მონიშნული ველები."
 
@@ -3155,30 +3399,53 @@ msgstr "გადახდა"
 msgid "Your pieces are held for 15 minutes while you pay."
 msgstr "გადახდის დროს ნივთები 15 წუთით თქვენთვის იჯავშნება."
 
-#: templates/pages/_contact_form_partial.html
-msgid "Thank you — your message has arrived."
-msgstr "გმადლობთ — თქვენი შეტყობინება მივიღეთ."
-
+#: templates/pages/_commission_form_partial.html
 #: templates/pages/_contact_form_partial.html
 msgid "We have also sent a copy to your email."
 msgstr "ასლი თქვენს ელფოსტაზეც გამოგიგზავნეთ."
 
+#: templates/pages/_commission_form_partial.html
 #: templates/pages/_contact_form_partial.html
 msgid "Leave this field empty"
 msgstr "ეს ველი ცარიელი დატოვეთ"
 
+#: templates/pages/_commission_form_partial.html
+msgid "Only you and the atelier see them."
+msgstr "მათ მხოლოდ თქვენ და ატელიე ხედავთ."
+
+#: templates/pages/_commission_form_partial.html
+msgid "If you chose photos, please choose them again."
+msgstr "თუ ფოტოები აირჩიეთ, გთხოვთ, ხელახლა აირჩიოთ."
+
+#: templates/pages/_commission_form_partial.html
 #: templates/pages/_contact_form_partial.html
 #, python-format
 msgid "See our <a class=\"link\" href=\"%(privacy_url)s\">privacy policy</a>."
 msgstr "იხილეთ ჩვენი <a class=\"link\" href=\"%(privacy_url)s\">კონფიდენციალურობის პოლიტიკა</a>."
 
+#: templates/pages/_commission_form_partial.html
+msgid "Send request"
+msgstr "მოთხოვნის გაგზავნა"
+
+#: templates/pages/_contact_form_partial.html
+msgid "Thank you — your message has arrived."
+msgstr "გმადლობთ — თქვენი შეტყობინება მივიღეთ."
+
 #: templates/pages/_contact_form_partial.html
 msgid "Send message"
 msgstr "გაგზავნა"
 
+#: templates/pages/about.html templates/pages/legal.html
+msgid "Text to be provided by the owner."
+msgstr "ტექსტს მოგვაწვდის მაღაზიის მფლობელი."
+
 #: templates/pages/about.html
-msgid "The story of the atelier will appear here soon."
-msgstr "ატელიეს ისტორია აქ მალე გამოჩნდება."
+msgid "A piece of your own"
+msgstr "თქვენი საკუთარი ნივთი"
+
+#: templates/pages/about.html
+msgid "Have something in mind? Describe it, and a piece can be made for you."
+msgstr "რამე გაქვთ ჩაფიქრებული? აღწერეთ და ნივთს თქვენთვის შევქმნით."
 
 #: templates/pages/account.html
 msgid "Accounts are coming soon."
@@ -3187,6 +3454,26 @@ msgstr "ანგარიშები მალე დაემატება.
 #: templates/pages/account.html
 msgid "You never need an account to order — checkout works as a guest."
 msgstr "შეკვეთისთვის ანგარიში არასოდეს გჭირდებათ — შეკვეთა სტუმრად შეგიძლიათ."
+
+#: templates/pages/commission.html
+msgid "Every piece is made once. Describe what you have in mind, and a piece can be made for you."
+msgstr "ყოველი ნივთი ერთხელ იქმნება. აღწერეთ, რა გაქვთ ჩაფიქრებული, და ნივთს თქვენთვის შევქმნით."
+
+#: templates/pages/commission.html
+msgid "How it works"
+msgstr "როგორ მუშაობს"
+
+#: templates/pages/commission.html
+msgid "Describe the piece: stones, colours, length, the occasion."
+msgstr "აღწერეთ ნივთი: ქვები, ფერები, სიგრძე, შემთხვევა."
+
+#: templates/pages/commission.html
+msgid "Add a photo or two of what you like, if you have them."
+msgstr "დაამატეთ ერთი-ორი ფოტო იმისა, რაც მოგწონთ, თუ გაქვთ."
+
+#: templates/pages/commission.html
+msgid "Then the details are talked through by email or phone."
+msgstr "შემდეგ დეტალებს ელფოსტით ან ტელეფონით განვიხილავთ."
 
 #: templates/pages/contact.html
 msgid "Questions about a piece, a custom order or delivery — write or call."
@@ -3241,10 +3528,6 @@ msgstr "სპეციალური შეთავაზება"
 #: templates/pages/home.html
 msgid "Shop Sale"
 msgstr "ფასდაკლებული ნივთები"
-
-#: templates/pages/legal.html
-msgid "Text to be provided by the owner."
-msgstr "ტექსტს მოგვაწვდის მაღაზიის მფლობელი."
 
 #: templates/pages/legal.html
 #, python-format

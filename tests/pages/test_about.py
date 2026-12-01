@@ -149,7 +149,8 @@ class TestAdmin:
             ],
         )
         assert response.status_code == 200
-        assert "Only one full-width photo per page." in response.content.decode()
+        # The admin speaks Georgian by default.
+        assert "გვერდზე მხოლოდ ერთი სრული სიგანის ფოტო შეიძლება." in response.content.decode()
         assert not PageSection.objects.exists()
 
     def test_uploaded_photo_loses_its_location_data(self, admin_client):

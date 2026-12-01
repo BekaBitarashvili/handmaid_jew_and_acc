@@ -35,12 +35,19 @@ Open http://127.0.0.1:8000/ — it redirects to `/ka/`. While working on templat
 ## Everyday commands
 
 ```powershell
-uv run pytest                                    # tests
+uv run pytest                                    # tests (without the browser tests)
+uv run pytest -m e2e --browser-channel msedge    # browser tests: keyboard purchase + axe (CSS built first)
 uv run ruff check . ; uv run ruff format .       # lint + format (also run by pre-commit)
 uv run python scripts/i18n.py make               # extract strings into locale/ka/…/django.po
 uv run python scripts/i18n.py compile            # compile translations
-docker compose --profile app up --build          # production-like run (gunicorn + worker) on :8000
+docker compose --profile app up --build          # production-like run on :8000 (see below)
 ```
+
+`docker compose --profile app up --build` runs the production settings with gunicorn, the
+huey worker and a local S3 server (SeaweedFS on :8333, standing in for Cloudflare R2), over
+plain HTTP, against the dev database. `s3-init` copies your dev `media/` folder into it so
+the photos show. Admin sign-in needs HTTPS, so use it for the shop (and Lighthouse), not
+the admin.
 
 ## Staff accounts and two-step sign-in
 

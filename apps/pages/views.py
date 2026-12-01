@@ -24,7 +24,7 @@ from apps.promotions.services import applies, running_sales
 from .contact import receive
 from .forms import MESSAGE_MAX, ContactForm, new_stamp
 from .models import HeroSlide, Page
-from .services import faq_groups
+from .services import about_page, about_sections, faq_groups
 
 
 def home(request: HttpRequest) -> HttpResponse:
@@ -75,11 +75,34 @@ def home(request: HttpRequest) -> HttpResponse:
 
 
 def about(request: HttpRequest) -> HttpResponse:
-    """Placeholder: the owner writes the real story (no invented text, CLAUDE.md)."""
+    """The owner's story: intro + editorial blocks (SPEC §9.4). Until it has text in this
+    language the page says so and stays out of search results (no invented text)."""
+    page = about_page()
+    language = (get_language() or "ka")[:2]
+    placeholder = page is None or page.is_placeholder
+    sections = [] if placeholder else about_sections(page, language)
+    title = page.title if page else _("About")
+    seo = simple_seo(request, "pages:about", title, noindex=placeholder)
+    if not placeholder:
+        seo.description = describe(
+            page.text_for(language),
+            *(getattr(s, f"body_{language}", "") for s in sections),
+            seo.description,
+        )
+        first_photo = next((s.image for s in sections if s.image), None)
+        if first_photo:
+            seo.og_image = request.build_absolute_uri(first_photo.url)
     return render(
         request,
         "pages/about.html",
-        {"seo": simple_seo(request, "pages:about", _("About"), noindex=True)},
+        {
+            "page": page,
+            "title": title,
+            "intro": page.text_for(language) if page and not placeholder else "",
+            "sections": sections,
+            "placeholder": placeholder,
+            "seo": seo,
+        },
     )
 
 

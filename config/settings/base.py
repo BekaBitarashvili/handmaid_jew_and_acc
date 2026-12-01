@@ -191,6 +191,12 @@ STORAGES = {
     # Generated thumbnails live next to the originals (S3 in prod, see prod.py).
     "easy_thumbnails": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    # Customer uploads that must never be public (commission reference photos): outside
+    # MEDIA_ROOT, streamed to staff by the admin only (apps/core/storage.py).
+    "private": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+        "OPTIONS": {"location": BASE_DIR / "private_media", "base_url": "/private-no-url/"},
+    },
 }
 
 # --- Product images (SPEC §5): 4:5 crops at 400/800/1200/1800px, AVIF + WebP ---
@@ -431,7 +437,7 @@ UNFOLD = {
                         "link": _admin_url("admin:pages_faqgroup_changelist"),
                     },
                     {
-                        "title": _("Legal pages"),
+                        "title": _("About and legal pages"),
                         "icon": "gavel",
                         "link": _admin_url("admin:pages_page_changelist"),
                     },

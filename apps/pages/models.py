@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.urls import reverse
 from django.utils.html import strip_tags
@@ -63,15 +64,22 @@ class HeroSlide(models.Model):
         return localized_link(self.secondary_link)
 
 
+def _has_text(html: str) -> bool:
+    """Rich text with something in it (an editor's empty paragraph counts as none)."""
+    return bool(strip_tags(html or "").replace("&nbsp;", "").strip())
+
+
 class Page(models.Model):
     """Legal and info pages (SPEC §5 pages). The owner provides the text (with a lawyer for
-    the legal ones); until then the page says so — no invented legal text."""
+    the legal ones); until then the page says so — no invented legal text. The About page
+    (Phase 2) uses `body` as its intro and adds `PageSection` blocks."""
 
     class Key(models.TextChoices):
         TERMS = "terms", _("Terms and conditions")
         PRIVACY = "privacy", _("Privacy policy")
         SHIPPING_RETURNS = "shipping_returns", _("Shipping and returns")
         COOKIES = "cookies", _("Cookie policy")
+        ABOUT = "about", _("About")
 
     # URL name of each page (footer, checkout and the sitemap link to them).
     URL_NAMES = {
@@ -79,6 +87,7 @@ class Page(models.Model):
         Key.PRIVACY: "pages:privacy",
         Key.SHIPPING_RETURNS: "pages:shipping",
         Key.COOKIES: "pages:cookies",
+        Key.ABOUT: "pages:about",
     }
 
     key = models.CharField(_("page"), max_length=20, choices=Key.choices, unique=True)
@@ -116,8 +125,84 @@ class Page(models.Model):
 
     @property
     def is_placeholder(self) -> bool:
-        """No text yet in the active language (an editor's empty paragraph counts as none)."""
-        return not strip_tags(self.text_for()).replace("&nbsp;", "").strip()
+        """No text yet in the active language (an editor's empty paragraph counts as none).
+        The About page counts its sections' text too."""
+        if _has_text(self.text_for()):
+            return False
+        if self.key == self.Key.ABOUT:
+            language = (get_language() or "ka")[:2]
+            return not any(section.has_text(language) for section in self.sections.all())
+        return True
+
+
+class PageSection(models.Model):
+    """One block of the About page (SPEC §9.4: alternating image / text, at most one
+    full-width image). Text shows only in the language it was written in; a block with a
+    photo and no text at all shows in both."""
+
+    class Layout(models.TextChoices):
+        IMAGE_LEFT = "image_left", _("Photo left, text right")
+        IMAGE_RIGHT = "image_right", _("Text left, photo right")
+        FULL = "full", _("Full-width photo")
+        TEXT = "text", _("Text only")
+
+    page = models.ForeignKey(
+        Page, verbose_name=_("page"), on_delete=models.CASCADE, related_name="sections"
+    )
+    layout = models.CharField(
+        _("layout"), max_length=12, choices=Layout.choices, default=Layout.IMAGE_LEFT
+    )
+    image = models.ImageField(
+        _("photo"),
+        upload_to="pages/",
+        blank=True,
+        help_text=_(
+            "Location data and other photo details are removed on upload. At least 2000px "
+            "on the long side."
+        ),
+    )
+    alt = models.CharField(
+        _("description for screen readers"),
+        max_length=200,
+        blank=True,
+        help_text=_("What the photo shows. Required in Georgian when there is a photo."),
+    )
+    heading = models.CharField(_("heading"), max_length=150, blank=True)
+    body = RichTextField(_("text"), blank=True)
+    sort_order = models.PositiveIntegerField(_("order"), default=0, db_index=True)
+
+    class Meta:
+        verbose_name = _("section")
+        verbose_name_plural = _("sections")
+        ordering = ("sort_order", "pk")
+
+    def __str__(self) -> str:
+        return self.heading or self.get_layout_display()
+
+    def has_text(self, language: str) -> bool:
+        return bool((getattr(self, f"heading_{language}", "") or "").strip()) or _has_text(
+            getattr(self, f"body_{language}", "")
+        )
+
+    @property
+    def has_any_text(self) -> bool:
+        return self.has_text("ka") or self.has_text("en")
+
+    def shown_in(self, language: str) -> bool:
+        if self.has_text(language):
+            return True
+        return bool(self.image) and not self.has_any_text
+
+    def clean(self) -> None:
+        errors = {}
+        if self.layout != self.Layout.TEXT and not self.image:
+            errors["image"] = _("This layout needs a photo.")
+        if self.image and not (self.alt_ka or "").strip():
+            errors["alt_ka"] = _("Describe the photo in Georgian.")
+        if self.layout == self.Layout.TEXT and not self.has_any_text:
+            errors["heading_ka"] = _("A text-only section needs a heading or text.")
+        if errors:
+            raise ValidationError(errors)
 
 
 class FAQGroup(models.Model):

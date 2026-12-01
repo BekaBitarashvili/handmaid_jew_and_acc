@@ -47,6 +47,17 @@ STORAGES = {
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
 STORAGES["easy_thumbnails"] = STORAGES["default"]
+# Commission reference photos: a separate bucket with no public access. Staff open them
+# through the admin, which streams the file (apps/core/storage.py) — no public URL at all.
+STORAGES["private"] = {
+    "BACKEND": "storages.backends.s3.S3Storage",
+    "OPTIONS": {
+        **STORAGES["default"]["OPTIONS"],
+        "bucket_name": env("AWS_PRIVATE_BUCKET_NAME"),
+        "custom_domain": None,
+        "querystring_auth": True,
+    },
+}
 
 # --- Cache: Redis, separate database number from the huey queue ------------
 CACHES = {

@@ -101,3 +101,47 @@ def seed_faq() -> str:
                 sort_order=position,
             )
     return f"{sum(len(q) for _g, q in FAQ)} demo questions (placeholder answers)"
+
+
+# Demo About page (dev only): shows the layout; every text says it is a placeholder.
+DEMO_ABOUT = (
+    "<p>სადემონსტრაციო ტექსტი — ატელიეს ისტორიას მფლობელი დაწერს.</p>",
+    "<p>Demo text — the owner writes the atelier's story.</p>",
+)
+
+
+def seed_about() -> str:
+    from apps.core.placeholders import category_tile, hero_image
+
+    from .models import Page, PageSection
+
+    page = Page.objects.filter(key=Page.Key.ABOUT).first()
+    if page is None or page.sections.exists():
+        return "kept"
+    page.body_ka, page.body_en = DEMO_ABOUT
+    page.save()
+    blocks = [
+        (PageSection.Layout.IMAGE_LEFT, category_tile("necklace", 1, "demo-about-1.jpg")),
+        (PageSection.Layout.TEXT, None),
+        (PageSection.Layout.IMAGE_RIGHT, category_tile("bracelet", 2, "demo-about-2.jpg")),
+        (PageSection.Layout.FULL, hero_image(1, "demo-about-wide.jpg")),
+    ]
+    for order, (layout, image) in enumerate(blocks):
+        section = PageSection(
+            page=page,
+            layout=layout,
+            heading_ka=f"სადემონსტრაციო სათაური {order + 1}",
+            heading_en=f"Demo heading {order + 1}",
+            body_ka=DEMO_ABOUT[0],
+            body_en=DEMO_ABOUT[1],
+            sort_order=order,
+        )
+        if image is not None:
+            section.image = image
+            section.alt_ka = "სადემონსტრაციო ფოტო"
+            section.alt_en = "Demo photo"
+        if layout == PageSection.Layout.FULL:
+            section.heading_ka = section.heading_en = ""
+            section.body_ka = section.body_en = ""
+        section.save()
+    return f"{len(blocks)} demo sections (placeholder text)"

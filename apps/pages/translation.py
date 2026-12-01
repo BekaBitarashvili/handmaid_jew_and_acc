@@ -1,6 +1,6 @@
 from modeltranslation.translator import TranslationOptions, register
 
-from .models import FAQGroup, FAQItem, HeroSlide, Page
+from .models import FAQGroup, FAQItem, HeroSlide, Page, PageSection
 
 
 @register(HeroSlide)
@@ -21,3 +21,8 @@ class FAQGroupTranslationOptions(TranslationOptions):
 @register(FAQItem)
 class FAQItemTranslationOptions(TranslationOptions):
     fields = ("question", "answer")
+
+
+@register(PageSection)
+class PageSectionTranslationOptions(TranslationOptions):
+    fields = ("alt", "heading", "body")

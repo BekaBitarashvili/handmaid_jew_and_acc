@@ -80,6 +80,7 @@ jobs:
           AWS_ACCESS_KEY_ID: ci
           AWS_SECRET_ACCESS_KEY: ci
           AWS_STORAGE_BUCKET_NAME: ci
+          AWS_PRIVATE_BUCKET_NAME: ci-private
           SILENCED_SYSTEM_CHECKS: payments.E001,security.W005,security.W021
         run: uv run python manage.py check --deploy --fail-level WARNING
 

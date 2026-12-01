@@ -37,7 +37,8 @@ ENV DJANGO_SETTINGS_MODULE=config.settings.prod \
     DATABASE_URL=sqlite:////tmp/build.sqlite3 \
     AWS_ACCESS_KEY_ID=build \
     AWS_SECRET_ACCESS_KEY=build \
-    AWS_STORAGE_BUCKET_NAME=build
+    AWS_STORAGE_BUCKET_NAME=build \
+    AWS_PRIVATE_BUCKET_NAME=build-private
 RUN python scripts/tailwind.py build \
     && python manage.py compilemessages --ignore=.venv \
     && python manage.py collectstatic --noinput

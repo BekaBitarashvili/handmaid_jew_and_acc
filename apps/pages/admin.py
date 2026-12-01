@@ -1,23 +1,28 @@
 from urllib.parse import quote, urlencode
 
 from django import forms
-from django.contrib import admin
+from django.contrib import admin, messages
+from django.db import transaction
+from django.forms.models import BaseInlineFormSet
 from django.template.defaultfilters import linebreaksbr
 from django.urls import reverse
 from django.utils import translation
 from django.utils.html import format_html
 from django.utils.text import Truncator
 from django.utils.timezone import localtime
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
-from modeltranslation.admin import TabbedTranslationAdmin
+from modeltranslation.admin import TabbedTranslationAdmin, TranslationStackedInline
 from unfold.decorators import display
 
-from apps.core.admin_base import BaseModelAdmin
+from apps.catalog.images import admin_thumb
+from apps.catalog.services.images import InvalidImageError, process_upload
+from apps.core.admin_base import BaseModelAdmin, BaseStackedInline
 from apps.core.phones import format_phone
 
 from .contact import anonymize_message, mark_handled
-from .models import ContactMessage, FAQGroup, FAQItem, HeroSlide, Page
-from .services import save_page
+from .models import ContactMessage, FAQGroup, FAQItem, HeroSlide, Page, PageSection
+from .services import full_width_count, save_page
 
 
 @admin.register(HeroSlide)
@@ -43,18 +48,108 @@ class HeroSlideAdmin(BaseModelAdmin, TabbedTranslationAdmin):
         )
 
 
+class PageSectionFormSet(BaseInlineFormSet):
+    """SPEC §9.4: one full-width photo per page at most."""
+
+    def clean(self):
+        super().clean()
+        kept = [f for f in self.forms if f.cleaned_data and not f.cleaned_data.get("DELETE")]
+        if full_width_count(f.cleaned_data.get("layout") for f in kept) > 1:
+            raise forms.ValidationError(gettext("Only one full-width photo per page."))
+
+
+class PageSectionInline(BaseStackedInline, TranslationStackedInline):
+    model = PageSection
+    formset = PageSectionFormSet
+    extra = 0
+    fields = ("layout", "preview", "image", "alt", "heading", "body", "sort_order")
+    readonly_fields = ("preview",)
+    ordering_field = "sort_order"
+    hide_ordering_field = True
+    verbose_name = _("section")
+    verbose_name_plural = _("sections — drag to reorder")
+
+    @display(description=_("preview"))
+    def preview(self, obj: PageSection):
+        thumb = admin_thumb(obj.image) if obj.image else None
+        if not thumb:
+            return "—"
+        return format_html('<img src="{}" alt="" width="96">', thumb.url)
+
+
 @admin.register(Page)
 class PageAdmin(BaseModelAdmin, TabbedTranslationAdmin):
-    """The legal pages exist from the start (footer and checkout link to them); the owner
-    pastes the lawyer-approved text. They can't be added or deleted here. A text change is
-    a new version (orders record the accepted terms / privacy version)."""
+    """The legal pages and About exist from the start (footer and checkout link to them);
+    the owner pastes the lawyer-approved text. They can't be added or deleted here. A text
+    change is a new version (orders record the accepted terms / privacy version). About
+    uses the text as its intro and adds sections (photo + text blocks)."""
 
     list_display = ("title", "has_text_ka", "has_text_en", "version", "text_updated_at")
-    fields = ("title", "body", "version", "text_updated_at")
     readonly_fields = ("version", "text_updated_at")
+
+    def get_fields(self, request, obj=None):
+        if obj is not None and obj.key == Page.Key.ABOUT:
+            return ("title", "body")
+        return ("title", "body", "version", "text_updated_at")
+
+    def get_inlines(self, request, obj):
+        return [PageSectionInline] if obj is not None and obj.key == Page.Key.ABOUT else []
+
+    def get_form(self, request, obj=None, **kwargs):
+        # modeltranslation asks with fields=None (= every model field); keep ours.
+        if kwargs.get("fields") is None:
+            kwargs["fields"] = self.replace_orig_field(
+                [name for name in self.get_fields(request, obj) if name not in self.readonly_fields]
+            )
+        form = super().get_form(request, obj, **kwargs)
+        if obj is not None and obj.key == Page.Key.ABOUT:
+            for name in ("body_ka", "body_en"):
+                if name in form.base_fields:
+                    form.base_fields[name].help_text = gettext(
+                        "The intro under the title. The story itself goes into the sections."
+                    )
+        return form
 
     def save_model(self, request, obj, form, change):
         save_page(obj, form.changed_data)
+
+    def save_formset(self, request, form, formset, change):
+        if formset.model is not PageSection:
+            return super().save_formset(request, form, formset, change)
+        instances = formset.save(commit=False)
+        for obj in formset.deleted_objects:
+            obj.delete()
+        changed = [id(f.instance) for f in formset.forms if "image" in f.changed_data]
+        queued = []
+        for section in instances:
+            if id(section) in changed and section.image:
+                try:
+                    processed = process_upload(section.image.file)
+                except InvalidImageError:
+                    messages.error(
+                        request,
+                        gettext("“%(name)s” is not a readable image and was skipped.")
+                        % {"name": section.image.name},
+                    )
+                    continue
+                section.image = processed.file
+                if processed.below_recommended:
+                    messages.warning(
+                        request,
+                        gettext(
+                            "A photo is %(w)s×%(h)s px — below the recommended 2000px; it "
+                            "may look soft on large screens."
+                        )
+                        % {"w": processed.width, "h": processed.height},
+                    )
+                queued.append(section)
+            section.save()
+        formset.save_m2m()
+        from .tasks import generate_section_renditions
+
+        for section in queued:
+            pk = section.pk
+            transaction.on_commit(lambda pk=pk: generate_section_renditions(pk))
 
     def has_add_permission(self, request):
         return False

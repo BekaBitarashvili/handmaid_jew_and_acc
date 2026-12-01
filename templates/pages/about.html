@@ -1,13 +1,72 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n catalog_tags %}
+{% comment %}
+About (SPEC §9.4): the owner's intro, then editorial blocks — photo left / right (every
+second photo set lower), one full-width photo at most, text-only blocks in a reading
+column. Text is never shown in a language it wasn't written in (apps/pages/services.py).
+{% endcomment %}
 {% block content %}
-<div class="container-site py-16 md:py-24">
-  <div class="mx-auto max-w-2xl text-center">
+{% commission_url as commission %}
+<header class="container-site pt-16 md:pt-24">
+  <div class="text-center">
     {% include "components/star.html" with size=18 class="mx-auto text-clay" %}
-    <h1 class="display mt-6">{% translate "About" %}</h1>
-    {# PLACEHOLDER: the owner writes this page (CLAUDE.md: no invented text). #}
-    <p class="mt-8 text-cocoa">{% translate "The story of the atelier will appear here soon." %}</p>
-    <a href="{% url 'catalog:shop' %}" class="btn btn-outline mt-10">{% translate "Visit the shop" %}</a>
+    <h1 class="display mt-6">{{ title }}</h1>
   </div>
-</div>
+  {% if placeholder %}
+    <p class="mx-auto mt-10 max-w-xl border-l-2 border-clay-text bg-shell px-5 py-4 text-cocoa" role="note">{% translate "Text to be provided by the owner." %}</p>
+  {% elif intro %}
+    <div class="rich-text mx-auto mt-10 max-w-[62ch] text-cocoa">{{ intro|safe }}</div>
+  {% endif %}
+</header>
+
+{% for section in sections %}
+  {% if section.layout == "full" %}
+    <section class="py-16 md:py-24"{% if section.heading %} aria-labelledby="about-{{ section.pk }}"{% endif %}>
+      <div class="aspect-[4/5] overflow-hidden bg-shell md:aspect-[16/7]">
+        {% responsive_picture section.image "16:7" mobile_ratio="4:5" sizes="100vw" alt=section.alt css="h-full w-full object-cover" %}
+      </div>
+      {% if section.heading or section.body %}
+        <div class="container-site">
+          <div class="mx-auto mt-10 max-w-[62ch] md:mt-14">
+            {% if section.heading %}<h2 id="about-{{ section.pk }}" class="font-serif text-h2 text-espresso">{{ section.heading }}</h2>{% endif %}
+            {% if section.body %}<div class="rich-text{% if section.heading %} mt-6{% endif %}">{{ section.body|safe }}</div>{% endif %}
+          </div>
+        </div>
+      {% endif %}
+    </section>
+  {% elif section.layout == "text" %}
+    <section class="container-site py-12 md:py-16"{% if section.heading %} aria-labelledby="about-{{ section.pk }}"{% endif %}>
+      <div class="mx-auto max-w-[62ch]">
+        {% if section.heading %}<h2 id="about-{{ section.pk }}" class="font-serif text-h2 text-espresso">{{ section.heading }}</h2>{% endif %}
+        {% if section.body %}<div class="rich-text{% if section.heading %} mt-6{% endif %}">{{ section.body|safe }}</div>{% endif %}
+      </div>
+    </section>
+  {% else %}
+    <section class="container-site py-16 md:py-24"{% if section.heading %} aria-labelledby="about-{{ section.pk }}"{% endif %}>
+      <div class="grid items-center gap-10 md:grid-cols-12 md:gap-8">
+        <div class="aspect-[4/5] overflow-hidden bg-shell md:col-span-6 {% if section.layout == 'image_right' %}md:col-start-7 md:row-start-1 md:mt-24{% endif %}">
+          {% responsive_picture section.image "4:5" mobile_ratio="" sizes="(min-width: 48rem) 50vw, 100vw" alt=section.alt css="h-full w-full object-cover" %}
+        </div>
+        {% if section.heading or section.body %}
+          <div class="md:col-span-5 md:row-start-1 {% if section.layout == 'image_right' %}md:col-start-1{% else %}md:col-start-8{% endif %}">
+            {% if section.heading %}<h2 id="about-{{ section.pk }}" class="font-serif text-h2 text-espresso">{{ section.heading }}</h2>{% endif %}
+            {% if section.body %}<div class="rich-text{% if section.heading %} mt-6{% endif %}">{{ section.body|safe }}</div>{% endif %}
+          </div>
+        {% endif %}
+      </div>
+    </section>
+  {% endif %}
+{% endfor %}
+
+<section class="container-site pb-24 pt-16 md:pb-32 md:pt-24" aria-labelledby="about-commission">
+  <div class="mx-auto max-w-xl border-t border-sand pt-14 text-center">
+    {% include "components/star.html" with size=14 class="mx-auto text-clay" %}
+    <h2 id="about-commission" class="mt-6 font-serif text-h2 text-espresso">{% translate "A piece of your own" %}</h2>
+    <p class="mt-4 text-cocoa">{% translate "Have something in mind? Describe it, and a piece can be made for you." %}</p>
+    <div class="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
+      {% if commission %}<a href="{{ commission }}" class="btn btn-dark">{% translate "Commission a piece" %}</a>{% endif %}
+      <a href="{% url 'catalog:shop' %}" class="btn btn-outline">{% translate "Visit the shop" %}</a>
+    </div>
+  </div>
+</section>
 {% endblock %}

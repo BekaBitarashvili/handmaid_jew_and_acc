@@ -1,6 +1,13 @@
 """Settings for the pytest suite."""
 
+import tempfile
+
 from .base import *  # noqa: F403
+from .base import STORAGES
+
+# Private uploads go to a throwaway folder (the field's storage is fixed when models load,
+# so the per-test MEDIA_ROOT fixture can't move it).
+STORAGES["private"]["OPTIONS"]["location"] = tempfile.mkdtemp(prefix="shop-private-")
 
 SECRET_KEY = "test-secret-key"
 DEBUG = False

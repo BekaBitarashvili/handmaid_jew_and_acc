@@ -1,12 +1,12 @@
 """Pages: legal text versions (SPEC §11: orders record which terms / privacy text was
-accepted) and the FAQ."""
+accepted), the FAQ and the About page."""
 
 from collections.abc import Iterable
 
 from django.db.models import Prefetch
 from django.utils import timezone
 
-from .models import FAQGroup, FAQItem, Page
+from .models import FAQGroup, FAQItem, Page, PageSection
 
 
 def save_page(page: Page, changed_fields: Iterable[str]) -> Page:
@@ -40,3 +40,18 @@ def faq_groups() -> list[FAQGroup]:
 
 def has_faq() -> bool:
     return FAQItem.objects.filter(is_active=True).exists()
+
+
+def about_page() -> Page | None:
+    return Page.objects.filter(key=Page.Key.ABOUT).prefetch_related("sections").first()
+
+
+def about_sections(page: Page | None, language: str) -> list[PageSection]:
+    """The About blocks shown in `language`, in the owner's order (SPEC §9.4)."""
+    if page is None:
+        return []
+    return [section for section in page.sections.all() if section.shown_in(language)]
+
+
+def full_width_count(layouts) -> int:
+    return sum(1 for layout in layouts if layout == PageSection.Layout.FULL)

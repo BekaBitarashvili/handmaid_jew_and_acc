@@ -33,7 +33,7 @@ from apps.core.models import SiteSettings
 from apps.orders.models import Order, OrderNumberSequence
 from apps.orders.seed import seed_delivery_options, seed_orders
 from apps.pages.models import HeroSlide
-from apps.pages.seed import seed_faq, seed_hero
+from apps.pages.seed import seed_about, seed_faq, seed_hero
 from apps.payments.models import Payment
 from apps.promotions.models import Sale
 from apps.promotions.seed import seed_sale
@@ -69,6 +69,7 @@ class Command(BaseCommand):
             ("Catalog", seed_catalog),
             ("Hero slides", seed_hero),
             ("FAQ", seed_faq),
+            ("About", seed_about),
             ("Sale", seed_sale),
             ("Delivery options", seed_delivery_options),
             ("Orders", seed_orders),

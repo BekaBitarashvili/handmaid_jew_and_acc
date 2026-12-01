@@ -39,7 +39,7 @@ Context: form, sent, stamp, product, description_max, photo_accept.
             <label class="choice-card">
               <input type="radio" name="{{ form.budget.html_name }}" value="{{ choice.data.value }}" class="size-4 accent-espresso"
                      {% if choice.data.selected %}checked{% endif %}>
-              <span class="flex-1 font-serif text-espresso">{{ choice.choice_label }}</span>
+              <span class="flex-1 text-espresso">{{ choice.choice_label }}</span>
             </label>
           {% endfor %}
         </div>

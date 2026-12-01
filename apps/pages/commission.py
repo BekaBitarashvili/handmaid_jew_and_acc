@@ -60,10 +60,9 @@ def receive(data: dict, product: Product | None, language: str) -> CommissionReq
 
 
 def delete_photos(request: CommissionRequest) -> int:
-    """Delete the files from storage and their rows."""
+    """Delete the photos (their files go with them: models._delete_photo_file)."""
     count = 0
     for photo in request.photos.all():
-        photo.image.delete(save=False)
         photo.delete()
         count += 1
     return count

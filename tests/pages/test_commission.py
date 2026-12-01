@@ -298,3 +298,11 @@ class TestAdmin:
         anonymize_request(request)
         anonymize_request(request)
         assert request.name == "—"
+
+
+def test_deleting_a_request_deletes_its_photo_files(client, en, capture):
+    request = make_request(client, capture)
+    path = Path(request.photos.get().image.path)
+    assert path.exists()
+    request.delete()  # the admin's "Delete" (photos cascade)
+    assert not path.exists()

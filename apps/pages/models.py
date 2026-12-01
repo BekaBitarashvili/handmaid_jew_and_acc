@@ -1,5 +1,7 @@
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
 from django.urls import reverse
 from django.utils.html import strip_tags
 from django.utils.translation import get_language
@@ -372,3 +374,11 @@ class CommissionPhoto(models.Model):
 
     def __str__(self) -> str:
         return self.image.name
+
+
+@receiver(post_delete, sender=CommissionPhoto)
+def _delete_photo_file(sender, instance: CommissionPhoto, **kwargs) -> None:
+    """A deleted request (admin "Delete", cascade) or photo takes its private file with it:
+    customers' photos never stay behind in storage."""
+    if instance.image:
+        instance.image.delete(save=False)

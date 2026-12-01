@@ -52,7 +52,7 @@ Context: form, sent, stamp, product, description_max, photo_accept.
                {% if form.photos.errors %}aria-invalid="true"{% endif %}
                aria-describedby="id_photos-help{% if form.photos.errors %} id_photos-error{% endif %}">
         <p id="id_photos-help" class="field-help">{{ form.photos.help_text }} {% translate "Only you and the atelier see them." %}</p>
-        {% for error in form.photos.errors %}<p id="id_photos-error" class="field-error">{{ error }}</p>{% endfor %}
+        {% if form.photos.errors %}<div id="id_photos-error">{% for error in form.photos.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>{% endif %}
         {% if form.is_bound and not form.photos.errors and form.errors %}<p class="field-help">{% translate "If you chose photos, please choose them again." %}</p>{% endif %}
       </div>
 

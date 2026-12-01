@@ -11,7 +11,7 @@ counter (live "n / max" for textareas), class (wrapper).
                 {% if maxlength %}maxlength="{{ maxlength }}"{% endif %}
                 {% if counter %}@input="n = $el.value.length"{% endif %}
                 {% if field.errors %}aria-invalid="true"{% endif %}
-                aria-describedby="{{ field.id_for_label }}-help{% if counter %} {{ field.id_for_label }}-count{% endif %}{% if field.errors %} {{ field.id_for_label }}-error{% endif %}">{{ field.value|default:"" }}</textarea>
+                {% if field.help_text or counter or field.errors %}aria-describedby="{% if field.help_text %}{{ field.id_for_label }}-help {% endif %}{% if counter %}{{ field.id_for_label }}-count {% endif %}{% if field.errors %}{{ field.id_for_label }}-error{% endif %}"{% endif %}>{{ field.value|default:"" }}</textarea>
       {% if counter %}<p id="{{ field.id_for_label }}-count" class="field-help text-right"><span x-text="n">{{ field.value|default:''|length }}</span> / {{ maxlength }}</p>{% endif %}
     </div>
   {% else %}
@@ -21,8 +21,8 @@ counter (live "n / max" for textareas), class (wrapper).
            {% if inputmode %}inputmode="{{ inputmode }}"{% endif %}
            {% if placeholder %}placeholder="{{ placeholder }}"{% endif %}
            {% if field.errors %}aria-invalid="true"{% endif %}
-           aria-describedby="{{ field.id_for_label }}-help{% if field.errors %} {{ field.id_for_label }}-error{% endif %}">
+           {% if field.help_text or field.errors %}aria-describedby="{% if field.help_text %}{{ field.id_for_label }}-help {% endif %}{% if field.errors %}{{ field.id_for_label }}-error{% endif %}"{% endif %}>
   {% endif %}
   {% if field.help_text %}<p id="{{ field.id_for_label }}-help" class="field-help">{{ field.help_text }}</p>{% endif %}
-  {% for error in field.errors %}<p id="{{ field.id_for_label }}-error" class="field-error">{{ error }}</p>{% endfor %}
+  {% if field.errors %}<div id="{{ field.id_for_label }}-error">{% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>{% endif %}
 </div>

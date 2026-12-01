@@ -14,6 +14,10 @@ const DESKTOP_NAV = window.matchMedia(
   document.documentElement.lang === "ka" ? "(min-width: 80rem)" : "(min-width: 64rem)",
 );
 
+function isShown(el) {
+  return el.isConnected && (el.checkVisibility ? el.checkVisibility() : el.offsetParent !== null);
+}
+
 function lockPageScroll(locked) {
   document.documentElement.classList.toggle("overflow-hidden", locked);
 }
@@ -242,6 +246,12 @@ document.addEventListener("alpine:init", () => {
       let target = this.opener;
       if (!target?.isConnected && this.openerForm) {
         target = document.getElementById(this.openerForm)?.querySelector("button");
+      }
+      // A one-of-a-kind piece hides "Add to cart" once it is in the cart: focus the
+      // "In your cart" link that took its place instead of losing focus to <body>.
+      if (target && !isShown(target)) {
+        const replacement = target.closest("[data-cart-actions]")?.querySelector("[data-cart-return]");
+        if (replacement && isShown(replacement)) target = replacement;
       }
       target?.focus();
       this.opener = this.openerForm = null;

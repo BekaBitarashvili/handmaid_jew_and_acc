@@ -80,7 +80,7 @@
 
       <div class="mt-8 space-y-4">
         {% if product.status == "active" and product.is_available %}
-          <div class="flex gap-3">
+          <div class="flex gap-3" data-cart-actions>
             {# Add to cart: the selected variant; the response fills and opens the drawer. #}
             <form method="post" action="{% url 'cart:add' %}" class="flex-1"
                   hx-post="{% url 'cart:add' %}" hx-target="#cart-drawer-body" hx-swap="innerHTML"
@@ -90,7 +90,7 @@
               <button type="submit" class="btn btn-dark w-full" :disabled="current && !current.available">{% translate "Add to cart" %}</button>
             </form>
             {# One-of-a-kind piece already in the cart: there is nothing more to add. #}
-            <a href="{% url 'cart:detail' %}" class="btn btn-outline flex-1" x-show="inCart" {% if not in_cart %}x-cloak{% endif %}
+            <a href="{% url 'cart:detail' %}" class="btn btn-outline flex-1" data-cart-return x-show="inCart" {% if not in_cart %}x-cloak{% endif %}
                @click="openCart($event)">
               {% include "components/icon.html" with name="check" size=18 %}{% translate "In your cart" %}
             </a>
